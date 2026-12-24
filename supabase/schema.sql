@@ -676,7 +676,46 @@ end;
 $$;
 
 -- ============================================================================
--- 7. 函数执行权限
+-- 7. 表级访问权限（GRANT）
+-- ============================================================================
+-- 新版 Supabase 项目不再自动把 public 下所有表的权限授予 anon / authenticated，
+-- 必须在这里显式授权；具体能读写哪些行仍由第 3 节的 RLS 策略决定。
+
+grant usage on schema public to anon, authenticated;
+
+-- 站点设置：公开设置任何人可读，仅管理员可写（RLS: is_admin）
+grant select on public.site_settings to anon, authenticated;
+grant insert, update, delete on public.site_settings to authenticated;
+
+-- 挂饰：匿名只读公开且未隐藏的挂饰，管理员可读写全部
+grant select on public.ornaments to anon, authenticated;
+grant insert, update, delete on public.ornaments to authenticated;
+
+-- 照片 / 手绘：不对匿名开放底层表，管理员可读写（公开展示通过 public_ornaments 视图脱敏）
+grant select, insert, update, delete on public.photos to authenticated;
+grant select, insert, update, delete on public.drawings to authenticated;
+
+-- 礼物盒：基础表仅管理员可读写，访客通过 get_public_gifts() 读取
+grant select, insert, update, delete on public.gifts to authenticated;
+
+-- 私人信件：仅管理员可读改删（RLS: is_admin）
+grant select, update, delete on public.private_messages to authenticated;
+
+-- 管理员身份信息
+grant select, update on public.profiles to authenticated;
+
+-- 访问统计：仅管理员可读，写入仅通过 record_visit() RPC
+grant select on public.visits to authenticated;
+
+-- 旧版留言 / 点赞表（已下线，仅保留历史数据供管理员查看）
+grant select on public.messages to authenticated;
+grant select on public.likes to authenticated;
+
+-- 公开视图
+grant select on public.public_ornaments to anon, authenticated;
+
+-- ============================================================================
+-- 8. 函数执行权限
 -- ============================================================================
 
 revoke all on function public.handle_new_user() from public;
@@ -706,7 +745,7 @@ revoke all on function public.admin_set_site_password(text) from public;
 grant execute on function public.admin_set_site_password(text) to authenticated;
 
 -- ============================================================================
--- 8. 默认站点设置与礼物盒内容（仅在不存在时写入，不会覆盖你的修改）
+-- 9. 默认站点设置与礼物盒内容（仅在不存在时写入，不会覆盖你的修改）
 -- ============================================================================
 
 insert into public.site_settings (key, value, is_public)
@@ -789,7 +828,7 @@ from (
 where not exists (select 1 from public.gifts);
 
 -- ============================================================================
--- 9. Storage 存储桶与访问策略
+-- 10. Storage 存储桶与访问策略
 -- ============================================================================
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -834,7 +873,7 @@ create policy "private_letters_admin_delete" on storage.objects
   using (bucket_id = 'private-letters' and public.is_admin());
 
 -- ============================================================================
--- 10. Realtime 实时更新
+-- 11. Realtime 实时更新
 -- ============================================================================
 
 do $$
@@ -854,7 +893,7 @@ end;
 $$;
 
 -- ============================================================================
--- 11. 管理员账号设置（重要：请手动执行）
+-- 12. 管理员账号设置（重要：请手动执行）
 -- ============================================================================
 -- 1) 先在 Supabase 控制台 Authentication → Users → Add user 创建你的管理员邮箱与密码
 -- 2) 然后把下面语句中的邮箱替换成你的邮箱并执行，将该账号提升为管理员：
