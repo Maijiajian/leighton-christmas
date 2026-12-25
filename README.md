@@ -351,7 +351,7 @@ where id = (select id from auth.users where email = 'your-email@example.com');
 
 ### 6.1 备选：使用 Netlify 免费部署（当前线上采用）
 
-如果在 Vercel 遇到 +86 手机验证收不到短信等问题，可以改用同样免费的 Netlify。本项目已内置 `netlify.toml`（构建命令 `npm run build`、发布目录 `dist`、`/admin` 路由重写），当前线上网址为 `https://leighton-christmas.netlify.app`。
+如果在 Vercel 遇到 +86 手机验证收不到短信等问题，可以改用同样免费的 Netlify。本项目已内置 `netlify.toml`（构建命令 `npm run build`、发布目录 `dist`、`/admin` 路由重写），当前线上网址为 `https://leightons.netlify.app`（更短好记；原 `leighton-christmas.netlify.app` 已改为该地址）。
 
 1. 打开 https://app.netlify.com/ ，选择 **Continue with GitHub** 登录（首次会自动创建账号）；
 2. 若仓库列表为空，先在 https://github.com/apps/netlify/installations/new 安装 Netlify GitHub App（Repository access 选择 **All repositories** 或 **Only select repositories** 并勾选 `leighton-christmas`）；
