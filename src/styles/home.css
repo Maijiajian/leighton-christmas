@@ -1275,7 +1275,7 @@
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 22px 22px calc(22px + env(safe-area-inset-bottom));
+  padding: 22px 22px calc(90px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, rgba(10, 25, 43, 0.97), rgba(5, 13, 24, 0.98));
   border-left: 1px solid var(--glass-border);
   box-shadow: -24px 0 60px rgba(0, 0, 0, 0.5);
@@ -2111,8 +2111,8 @@
   }
 
   .tree-stage {
-    width: min(92vw, calc((100vh - 286px) * 0.8), 520px);
-    width: min(92vw, calc((100dvh - 286px) * 0.8), 520px);
+    width: min(92vw, calc((100vh - 380px) * 0.8), 520px);
+    width: min(92vw, calc((100dvh - 380px) * 0.8), 520px);
   }
 
   .base-tooltip {
@@ -2121,7 +2121,7 @@
 
   .stats-bar {
     left: 50%;
-    bottom: calc(82px + env(safe-area-inset-bottom));
+    bottom: calc(158px + env(safe-area-inset-bottom));
     width: min(94vw, 470px);
     padding: 9px 10px;
     gap: 4px;
@@ -2160,7 +2160,7 @@
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 5px;
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    padding: 8px 10px calc(76px + env(safe-area-inset-bottom));
     background: linear-gradient(
       to top,
       rgba(4, 10, 19, 0.97),
@@ -2204,7 +2204,7 @@
   }
 
   .toast {
-    bottom: calc(148px + env(safe-area-inset-bottom));
+    bottom: calc(224px + env(safe-area-inset-bottom));
     font-size: 11.5px;
     text-align: center;
   }
@@ -2228,8 +2228,8 @@
   }
 
   .tree-stage {
-    width: min(94vw, calc((100vh - 278px) * 0.8), 480px);
-    width: min(94vw, calc((100dvh - 278px) * 0.8), 480px);
+    width: min(94vw, calc((100vh - 376px) * 0.8), 480px);
+    width: min(94vw, calc((100dvh - 376px) * 0.8), 480px);
   }
 
   .gate-card {
@@ -2306,8 +2306,17 @@
     display: none;
   }
 
+  .stats-bar {
+    display: none;
+  }
+
   .tree-area {
-    padding-top: 76px;
+    padding: 70px 0 140px;
+  }
+
+  .tree-stage {
+    width: min(92vw, calc((100vh - 206px) * 0.8), 520px);
+    width: min(92vw, calc((100dvh - 206px) * 0.8), 520px);
   }
 }
 

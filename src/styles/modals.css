@@ -2180,6 +2180,13 @@
   }
 }
 
+/* 为 Netlify 免费版右下角徽标预留空间，避免遮挡弹窗底部按钮 */
+@media (max-width: 1024px) {
+  .modal-body {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-width: 480px) {
   .visibility-options {
     grid-template-columns: 1fr;
