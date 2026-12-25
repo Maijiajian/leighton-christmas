@@ -61,7 +61,9 @@ export function MenuDrawer({
           <p className="drawer-script">Merry Christmas</p>
           <h3>{settings.site_name}</h3>
           <p>
-            {settings.site_name_zh} · {settings.theme}
+            {settings.site_name_zh
+              ? `${settings.site_name_zh} · ${settings.theme}`
+              : settings.theme}
           </p>
         </div>
 
@@ -130,7 +132,9 @@ export function MenuDrawer({
             </p>
           )}
           <p className="drawer-tagline">{settings.tagline}</p>
-          <p className="drawer-copy">© {new Date().getFullYear()} {settings.site_name_zh}</p>
+          <p className="drawer-copy">
+            © {new Date().getFullYear()} {settings.site_name_zh || 'Leighton'}
+          </p>
         </div>
       </aside>
     </>

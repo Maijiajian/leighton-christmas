@@ -122,7 +122,9 @@ export function IntroOverlay({ settings, onEnter }: IntroOverlayProps) {
         <p className="intro-merry">Merry Christmas</p>
         <h1 className="intro-site">{settings.site_name}</h1>
         <p className="intro-zh">
-          {settings.site_name_zh} · {settings.theme}
+          {settings.site_name_zh
+            ? `${settings.site_name_zh} · ${settings.theme}`
+            : settings.theme}
         </p>
         <div className="intro-greeting">
           {greetingLines.map((line, i) => (

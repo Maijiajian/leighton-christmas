@@ -327,7 +327,11 @@ export function Home() {
           className="brand"
           href="/"
           onClick={(e) => e.preventDefault()}
-          aria-label={`${settings.site_name} · ${settings.site_name_zh}`}
+          aria-label={
+            settings.site_name_zh
+              ? `${settings.site_name} · ${settings.site_name_zh}`
+              : settings.site_name
+          }
         >
           <span className="brand-mark">
             <BrandMark />
@@ -335,7 +339,9 @@ export function Home() {
           <span className="brand-text">
             <span className="brand-en">{settings.site_name}</span>
             <span className="brand-zh">
-              {settings.site_name_zh} · {settings.theme}
+              {settings.site_name_zh
+                ? `${settings.site_name_zh} · ${settings.theme}`
+                : settings.theme}
             </span>
           </span>
         </a>
