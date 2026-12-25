@@ -349,6 +349,22 @@ where id = (select id from auth.users where email = 'your-email@example.com');
 
 > `vercel.json` 已经配置了 `/admin` 与 `/admin/*` 到 `/index.html` 的重写规则，因此在 `/admin` 页面直接刷新或收藏也不会有 404。
 
+### 6.1 备选：使用 Netlify 免费部署（当前线上采用）
+
+如果在 Vercel 遇到 +86 手机验证收不到短信等问题，可以改用同样免费的 Netlify。本项目已内置 `netlify.toml`（构建命令 `npm run build`、发布目录 `dist`、`/admin` 路由重写），当前线上网址为 `https://leighton-christmas.netlify.app`。
+
+1. 打开 https://app.netlify.com/ ，选择 **Continue with GitHub** 登录（首次会自动创建账号）；
+2. 若仓库列表为空，先在 https://github.com/apps/netlify/installations/new 安装 Netlify GitHub App（Repository access 选择 **All repositories** 或 **Only select repositories** 并勾选 `leighton-christmas`）；
+3. Netlify 控制台 → **Add new project → Import from Git**，选择 `Maijiajian/leighton-christmas`；
+4. Build command 保持 `npm run build`（会自动读取 `netlify.toml`），Environment variables 添加：
+   - `VITE_SUPABASE_URL`：你的 Supabase Project URL
+   - `VITE_SUPABASE_ANON_KEY`：你的 anon public / publishable key
+5. 点 **Deploy / Start building**；部署完成后网址为 `https://你的项目名.netlify.app`。
+6. **重要：把站点改为公开可见** —— 新项目默认是 Private，其他人访问会返回 401。进入项目 **Manage → Who can see it → Edit visibility**，选择 **Public → Save**，并确认 Production visibility 与 Deploy Preview visibility 均为 Public。
+7. 以后修改代码后 `git push` 到 GitHub `main` 分支，Netlify 会自动重新构建并上线。
+
+> Netlify 免费版会在页面右下角显示一个小的「Powered by Netlify」徽标；本项目的移动端样式已为其预留底部空间，不会遮挡挂饰底栏、统计条和弹窗按钮。如需彻底去除该徽标，需要升级 Netlify 付费套餐或改用自定义域名方案。
+
 ---
 
 ### 7. 绑定自定义域名
