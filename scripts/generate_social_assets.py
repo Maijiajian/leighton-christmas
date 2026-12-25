@@ -101,7 +101,7 @@ def build_og_cover() -> None:
     scatter_stars(base, 150, 7, 500)
 
     # 手绘圣诞树放在右侧
-    paste_tree(base, height=560, left=774, top=44)
+    paste_tree(base, height=510, left=752, top=56)
 
     # 雪地
     snow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
@@ -130,7 +130,7 @@ def build_og_cover() -> None:
     draw.line([(82, 344), (420, 344)], fill=(244, 200, 106, 110), width=1)
     draw.ellipse((446, 340, 454, 348), fill=gold)
 
-    draw.text((80, 368), "家健的圣诞树 · A Christmas Tree for Everyone", font=f_sub, fill=gold)
+    draw.text((80, 368), "Leighton · A Christmas Tree for Everyone", font=f_sub, fill=gold)
     draw.text((80, 418), "在这个特别的冬夜，", font=f_greet, fill=soft)
     draw.text((80, 450), "留下一份属于我们的圣诞回忆吧。", font=f_greet, fill=soft)
 

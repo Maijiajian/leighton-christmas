@@ -135,7 +135,7 @@ export function AdminSettings({ dataVersion, onChanged }: AdminSettingsProps) {
             />
           </label>
           <label className="field">
-            <span>网站中文名称</span>
+            <span>网站副名称（显示在标题下方）</span>
             <input
               type="text"
               value={form.site_name_zh}

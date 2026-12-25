@@ -1,4 +1,4 @@
-# Leighton's Christmas Tree · 家健的圣诞树
+# Leighton's Christmas Tree
 
 > Leave a little light, share a little love.
 >
@@ -387,7 +387,7 @@ where id = (select id from auth.users where email = 'your-email@example.com');
 
 项目已经在 `index.html` 里内置分享相关的 meta 标签：
 
-- `title`：`Leighton's Christmas Tree · 家健的圣诞树`
+- `title`：`Leighton's Christmas Tree`
 - `description`：网站简介
 - `og:type` / `og:title` / `og:description` / `og:image`（`/og-cover.png`，1200×630）
 - `twitter:card = summary_large_image`

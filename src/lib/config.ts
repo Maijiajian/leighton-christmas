@@ -15,7 +15,7 @@ export const IS_SUPABASE_CONFIGURED = Boolean(
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   site_name: "Leighton's Christmas Tree",
-  site_name_zh: '家健的圣诞树',
+  site_name_zh: 'Leighton',
   theme: 'A Christmas Tree for Everyone',
   tagline: 'Leave a little light, share a little love.',
   greeting: '在这个特别的冬夜，\n留下一份属于我们的圣诞回忆吧。',

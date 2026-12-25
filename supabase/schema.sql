@@ -614,7 +614,7 @@ returns boolean
 language plpgsql
 stable
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_enabled boolean;
@@ -642,7 +642,7 @@ create or replace function public.admin_set_site_password(p_password text)
 returns void
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_password text;
@@ -751,7 +751,7 @@ grant execute on function public.admin_set_site_password(text) to authenticated;
 insert into public.site_settings (key, value, is_public)
 values
   ('site_name', to_jsonb('Leighton''s Christmas Tree'::text), true),
-  ('site_name_zh', to_jsonb('家健的圣诞树'::text), true),
+  ('site_name_zh', to_jsonb('Leighton'::text), true),
   ('theme', to_jsonb('A Christmas Tree for Everyone'::text), true),
   ('tagline', to_jsonb('Leave a little light, share a little love.'::text), true),
   ('greeting', to_jsonb(E'在这个特别的冬夜，\n留下一份属于我们的圣诞回忆吧。'::text), true),

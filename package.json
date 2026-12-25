@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Leighton's Christmas Tree · 家健的圣诞树 —— 个人专属交互式圣诞树网站",
+  "description": "Leighton's Christmas Tree —— 个人专属交互式圣诞树网站",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
