@@ -9,7 +9,9 @@
 -- 安全说明：
 --   * 所有表均启用 Row Level Security（RLS）。
 --   * private_messages 表不开放任何匿名读策略，只有 profiles.role = 'admin'
---     的管理员（authenticated）可以读取、更新、删除。
+--     的管理员（authenticated）可以读取、更新、删除；访客寄信后拿到随机
+--     回信查询码（lookup_code），只能凭它调用 get_letter_reply() 读到
+--     自己那一封的标题 / 正文 / 主人回信，无法列出或读取其他信件。
 --   * 匿名访客的所有写入都经过 SECURITY DEFINER RPC 函数校验，无法伪造隐藏字段。
 --   * 前台只使用 Supabase anon key；service_role key 绝不能写进前端。
 -- ============================================================================
@@ -72,6 +74,8 @@ create table if not exists public.messages (
 create index if not exists messages_created_idx on public.messages (created_at desc);
 
 -- ---------- private_messages：私人信箱（仅管理员可读） ----------
+-- 主人可以在后台给每封信写一封回信；访客凭寄信时拿到的「回信查询码」(
+-- lookup_code) 通过 get_letter_reply() 只读取自己那一封的回信。
 create table if not exists public.private_messages (
   id uuid primary key default gen_random_uuid(),
   nickname text not null check (char_length(btrim(nickname)) between 1 and 24),
@@ -84,7 +88,22 @@ create table if not exists public.private_messages (
   created_at timestamptz not null default now()
 );
 
+-- 兼容旧库：主人回信内容 / 回信时间 / 回信查询码
+alter table public.private_messages
+  add column if not exists reply text check (reply is null or char_length(reply) <= 800);
+alter table public.private_messages add column if not exists replied_at timestamptz;
+alter table public.private_messages add column if not exists lookup_code text;
+
+update public.private_messages
+   set lookup_code = upper(substr(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 1, 12))
+ where lookup_code is null or btrim(lookup_code) = '';
+
+alter table public.private_messages
+  alter column lookup_code set default upper(substr(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 1, 12));
+alter table public.private_messages alter column lookup_code set not null;
+
 create index if not exists private_messages_created_idx on public.private_messages (created_at desc);
+create unique index if not exists private_messages_lookup_code_key on public.private_messages (lookup_code);
 
 -- ---------- photos：上传照片（拍立得） ----------
 create table if not exists public.photos (
@@ -498,6 +517,10 @@ end;
 $$;
 
 -- ---------- 寄信（仅支持私密 / 匿名，写入 private_messages；公开留言已禁用） ----------
+-- 返回 { id, lookup_code }：访客保存 lookup_code，主人回信后可凭它查询回信。
+-- 返回值从旧版 uuid 变为 jsonb，需先 drop 再创建。
+drop function if exists public.send_letter(text, text, text, text, text, text);
+
 create or replace function public.send_letter(
   p_nickname text,
   p_contact text,
@@ -506,13 +529,14 @@ create or replace function public.send_letter(
   p_visibility text,
   p_image_ref text default null
 )
-returns uuid
+returns jsonb
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
   v_id uuid;
+  v_code text;
   v_nickname text;
   v_contact text;
   v_title text;
@@ -556,11 +580,47 @@ begin
     raise exception using errcode = '22023', message = 'invalid image path';
   end if;
 
-  insert into public.private_messages (nickname, contact, title, content, image_path, visibility)
-  values (v_nickname, v_contact, v_title, v_content, v_image, p_visibility)
+  v_code := upper(substr(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 1, 12));
+
+  insert into public.private_messages (nickname, contact, title, content, image_path, visibility, lookup_code)
+  values (v_nickname, v_contact, v_title, v_content, v_image, p_visibility, v_code)
   returning id into v_id;
 
-  return v_id;
+  return jsonb_build_object('id', v_id, 'lookup_code', v_code);
+end;
+$$;
+
+-- ---------- 查询主人回信（凭回信查询码，只能读到自己那一封的标题 / 正文 / 回信） ----------
+create or replace function public.get_letter_reply(p_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_code text;
+  v_letter public.private_messages%rowtype;
+begin
+  v_code := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+  if char_length(v_code) < 8 then
+    return null;
+  end if;
+
+  select * into v_letter
+  from public.private_messages
+  where lookup_code = v_code;
+
+  if not found then
+    return null;
+  end if;
+
+  return jsonb_build_object(
+    'title', v_letter.title,
+    'content', v_letter.content,
+    'created_at', v_letter.created_at,
+    'reply', v_letter.reply,
+    'replied_at', v_letter.replied_at
+  );
 end;
 $$;
 
@@ -734,6 +794,9 @@ grant execute on function public.create_ornament(text, text, text, text, integer
 
 revoke all on function public.send_letter(text, text, text, text, text, text) from public;
 grant execute on function public.send_letter(text, text, text, text, text, text) to anon, authenticated;
+
+revoke all on function public.get_letter_reply(text) from public;
+grant execute on function public.get_letter_reply(text) to anon, authenticated;
 
 revoke all on function public.record_visit(uuid, text, text) from public;
 grant execute on function public.record_visit(uuid, text, text) to anon, authenticated;

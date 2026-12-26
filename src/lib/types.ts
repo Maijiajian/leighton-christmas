@@ -53,6 +53,8 @@ export interface PrivateLetter {
   image_url?: string | null;
   visibility: 'private' | 'anonymous';
   is_read: boolean;
+  reply: string | null;
+  replied_at: string | null;
   created_at: string;
 }
 
@@ -63,6 +65,24 @@ export interface SendLetterInput {
   content: string;
   visibility: LetterVisibility;
   image_ref?: string | null;
+}
+
+export interface SendLetterResult {
+  id: string;
+  lookup_code: string;
+}
+
+export interface LetterReplyInfo {
+  title: string;
+  content: string;
+  created_at: string;
+  reply: string | null;
+  replied_at: string | null;
+}
+
+export interface PrivateLetterPatch {
+  is_read?: boolean;
+  reply?: string | null;
 }
 
 export interface PhotoRecord {
@@ -176,7 +196,8 @@ export interface SiteBackend {
   ): Promise<UploadResult>;
   uploadPrivateImage(blob: Blob, ext?: 'jpg' | 'png'): Promise<{ path: string }>;
   getPrivateImageUrl(path: string): Promise<string | null>;
-  sendLetter(input: SendLetterInput): Promise<{ id: string }>;
+  sendLetter(input: SendLetterInput): Promise<SendLetterResult>;
+  getLetterReply(code: string): Promise<LetterReplyInfo | null>;
   recordVisit(visitorId: string, path?: string): Promise<void>;
   listPublicGifts(): Promise<Gift[]>;
 
@@ -188,7 +209,7 @@ export interface SiteBackend {
   // ---------- 管理员：数据管理 ----------
   getAdminOverview(): Promise<AdminOverview>;
   listPrivateLetters(): Promise<PrivateLetter[]>;
-  updatePrivateLetter(id: string, patch: { is_read: boolean }): Promise<void>;
+  updatePrivateLetter(id: string, patch: PrivateLetterPatch): Promise<void>;
   deletePrivateLetter(id: string): Promise<void>;
   listAllOrnaments(): Promise<Ornament[]>;
   updateOrnament(id: string, patch: { hidden?: boolean; slot?: number }): Promise<void>;

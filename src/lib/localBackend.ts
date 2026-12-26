@@ -19,7 +19,7 @@ import {
   type UploadResult,
   type VisitDay,
 } from './types';
-import { blobToDataUrl, createId } from './utils';
+import { blobToDataUrl, createId, normalizeLookupCode } from './utils';
 
 /**
  * 本地预览模式：
@@ -37,6 +37,10 @@ interface LocalOrnament extends Ornament {
   media_path: string | null;
 }
 
+interface LocalLetter extends PrivateLetter {
+  lookup_code: string;
+}
+
 interface LocalVisitRow {
   id: string;
   visitor_id: string;
@@ -48,7 +52,7 @@ interface LocalVisitRow {
 interface LocalDB {
   settings: SiteSettings;
   ornaments: LocalOrnament[];
-  letters: PrivateLetter[];
+  letters: LocalLetter[];
   photos: PhotoRecord[];
   drawings: DrawingRecord[];
   gifts: Gift[];
@@ -82,7 +86,9 @@ function loadDB(): LocalDB {
         access_password_enabled: Boolean(parsed.site_password),
       },
       ornaments: Array.isArray(parsed.ornaments) ? parsed.ornaments : [],
-      letters: Array.isArray(parsed.letters) ? parsed.letters : [],
+      letters: Array.isArray(parsed.letters)
+        ? (parsed.letters as Partial<LocalLetter>[]).map(normalizeLocalLetter)
+        : [],
       photos: Array.isArray(parsed.photos) ? parsed.photos : [],
       drawings: Array.isArray(parsed.drawings) ? parsed.drawings : [],
       gifts: Array.isArray(parsed.gifts) && parsed.gifts.length > 0 ? parsed.gifts : base.gifts,
@@ -120,6 +126,53 @@ function validateNickname(v: string): string {
   const trimmed = v.trim();
   if (trimmed.length < 1 || trimmed.length > 24) throw new AppError('昵称需要 1~24 个字。');
   return trimmed;
+}
+
+function generateLookupCode(): string {
+  const alphabet = '0123456789ABCDEF';
+  const bytes = new Uint8Array(12);
+  if (typeof crypto !== 'undefined' && 'getRandomValues' in crypto) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  let code = '';
+  for (let i = 0; i < bytes.length; i += 1) code += alphabet[bytes[i] % 16];
+  return code;
+}
+
+/** 旧版本地信件没有查询码：由 id 派生一个稳定的 12 位码，便于升级后仍能凭码查询 */
+function legacyLookupCode(id: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < id.length; i += 1) {
+    const c = id.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193);
+    h2 = Math.imul(h2 ^ (c + i), 0x01000193);
+  }
+  const a = (h1 >>> 0).toString(16).padStart(8, '0');
+  const b = (h2 >>> 0).toString(16).padStart(8, '0');
+  return (a + b).slice(0, 12).toUpperCase();
+}
+
+function normalizeLocalLetter(letter: Partial<LocalLetter>): LocalLetter {
+  const id = typeof letter.id === 'string' ? letter.id : createId();
+  const reply = typeof letter.reply === 'string' && letter.reply.trim() ? letter.reply : null;
+  return {
+    id,
+    nickname: letter.nickname ?? '匿名的朋友',
+    contact: letter.contact ?? null,
+    title: letter.title ?? '',
+    content: letter.content ?? '',
+    image_path: letter.image_path ?? null,
+    image_url: letter.image_url,
+    visibility: letter.visibility === 'anonymous' ? 'anonymous' : 'private',
+    is_read: Boolean(letter.is_read),
+    reply,
+    replied_at: reply ? letter.replied_at ?? null : null,
+    created_at: letter.created_at ?? nowISO(),
+    lookup_code: letter.lookup_code || legacyLookupCode(id),
+  };
 }
 
 function ensureSlotFree(db: LocalDB, slot: number, exceptId?: string): void {
@@ -341,6 +394,7 @@ export function createLocalBackend(): SiteBackend {
         throw new AppError('信件正文需要 1~1200 个字。');
       }
       const id = createId();
+      const lookupCode = generateLookupCode();
       const anonymous = input.visibility === 'anonymous';
       db.letters.unshift({
         id,
@@ -352,11 +406,29 @@ export function createLocalBackend(): SiteBackend {
         image_url: input.image_ref ?? undefined,
         visibility: input.visibility,
         is_read: false,
+        reply: null,
+        replied_at: null,
         created_at: nowISO(),
+        lookup_code: lookupCode,
       });
       saveDB(db);
       notify('letters');
-      return { id };
+      return { id, lookup_code: lookupCode };
+    },
+
+    async getLetterReply(code) {
+      const normalized = normalizeLookupCode(code);
+      if (normalized.length < 8) return null;
+      const db = loadDB();
+      const letter = db.letters.find((l) => normalizeLookupCode(l.lookup_code) === normalized);
+      if (!letter) return null;
+      return {
+        title: letter.title,
+        content: letter.content,
+        created_at: letter.created_at,
+        reply: letter.reply,
+        replied_at: letter.replied_at,
+      };
     },
 
     async recordVisit(visitorId, path = '/') {
@@ -466,7 +538,19 @@ export function createLocalBackend(): SiteBackend {
       const db = loadDB();
       const letter = db.letters.find((l) => l.id === id);
       if (!letter) throw new AppError('私信不存在。');
-      letter.is_read = patch.is_read;
+      if (patch.is_read !== undefined) letter.is_read = patch.is_read;
+      if (patch.reply !== undefined) {
+        const reply = patch.reply === null ? '' : patch.reply.trim();
+        if (Array.from(reply).length > 800) throw new AppError('回信最多 800 个字，请精简一下。');
+        if (reply) {
+          letter.reply = reply;
+          letter.replied_at = nowISO();
+          letter.is_read = true;
+        } else {
+          letter.reply = null;
+          letter.replied_at = null;
+        }
+      }
       saveDB(db);
       notify('letters');
     },

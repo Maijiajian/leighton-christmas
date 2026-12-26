@@ -19,7 +19,7 @@ import {
   type SiteSettings,
   type VisitDay,
 } from './types';
-import { createId } from './utils';
+import { createId, normalizeLookupCode } from './utils';
 
 /**
  * Supabase 云端模式：
@@ -134,6 +134,8 @@ function mapPrivateLetter(row: Row): PrivateLetter {
     image_path: asStringOrNull(row.image_path),
     visibility: row.visibility === 'anonymous' ? 'anonymous' : 'private',
     is_read: asBool(row.is_read, false),
+    reply: asStringOrNull(row.reply),
+    replied_at: asStringOrNull(row.replied_at),
     created_at: asString(row.created_at),
   };
 }
@@ -320,7 +322,41 @@ export function createSupabaseBackend(): SiteBackend {
         p_image_ref: input.image_ref ?? null,
       });
       if (error) raise(error, '寄出信件失败');
-      return { id: asString(data) };
+      // 新版 send_letter 返回 { id, lookup_code }；旧版只返回 uuid 字符串，做兼容处理
+      const row = Array.isArray(data) ? data[0] : data;
+      if (typeof row === 'string') {
+        return { id: row, lookup_code: '' };
+      }
+      if (row && typeof row === 'object') {
+        const obj = row as Row;
+        return {
+          id: asString(obj.id),
+          lookup_code: normalizeLookupCode(asString(obj.lookup_code)),
+        };
+      }
+      return { id: '', lookup_code: '' };
+    },
+
+    async getLetterReply(code) {
+      const normalized = normalizeLookupCode(code);
+      if (normalized.length < 8) return null;
+      const { data, error } = await client.rpc('get_letter_reply', { p_code: normalized });
+      if (error) {
+        if (error.code === 'PGRST202' || /get_letter_reply/i.test(error.message ?? '')) {
+          throw new AppError('回信查询功能还没有在数据库启用，请稍后再试。');
+        }
+        raise(error, '查询回信失败');
+      }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row || typeof row !== 'object') return null;
+      const obj = row as Row;
+      return {
+        title: asString(obj.title),
+        content: asString(obj.content),
+        created_at: asString(obj.created_at),
+        reply: asStringOrNull(obj.reply),
+        replied_at: asStringOrNull(obj.replied_at),
+      };
     },
 
     async recordVisit(visitorId, path = '/') {
@@ -458,11 +494,30 @@ export function createSupabaseBackend(): SiteBackend {
     },
 
     async updatePrivateLetter(id, patch) {
-      const { error } = await client
-        .from('private_messages')
-        .update({ is_read: patch.is_read })
-        .eq('id', id);
-      if (error) raise(error, '更新信件状态失败');
+      const payload: Record<string, unknown> = {};
+      if (patch.is_read !== undefined) payload.is_read = patch.is_read;
+      if (patch.reply !== undefined) {
+        const reply = patch.reply === null ? '' : patch.reply.trim();
+        if (Array.from(reply).length > 800) throw new AppError('回信最多 800 个字，请精简一下。');
+        if (reply) {
+          payload.reply = reply;
+          payload.replied_at = new Date().toISOString();
+          payload.is_read = true;
+        } else {
+          payload.reply = null;
+          payload.replied_at = null;
+        }
+      }
+      if (Object.keys(payload).length === 0) return;
+      const { error } = await client.from('private_messages').update(payload).eq('id', id);
+      if (error) {
+        if (/reply|replied_at|lookup_code|schema cache/i.test(error.message ?? '')) {
+          throw new AppError(
+            '数据库还没有「主人回信」字段，请在 Supabase SQL Editor 重新执行最新的 supabase/schema.sql。',
+          );
+        }
+        raise(error, '更新信件失败');
+      }
     },
 
     async deletePrivateLetter(id) {

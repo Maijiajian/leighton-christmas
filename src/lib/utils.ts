@@ -168,6 +168,15 @@ export function dataUrlToBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: mime });
 }
 
+export function normalizeLookupCode(value: string): string {
+  return (value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+export function formatLookupCode(value: string): string {
+  const raw = normalizeLookupCode(value);
+  return [raw.slice(0, 4), raw.slice(4, 8), raw.slice(8, 12)].filter(Boolean).join('-');
+}
+
 /** 让浏览器在输入框聚焦时不要把页面放大（iOS 需要 font-size >= 16px，这里只做安全兜底） */
 export function noop(): void {
   /* empty */

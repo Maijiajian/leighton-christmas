@@ -1,11 +1,62 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { getBackend } from '../lib/backend';
-import type { LetterVisibility } from '../lib/types';
-import { compressImageBlob, validateImageFile } from '../lib/utils';
-import { CloseIcon, EyeOffIcon, LockIcon, MailboxIcon, UploadIcon } from './Icons';
+import type { LetterReplyInfo, LetterVisibility } from '../lib/types';
+import {
+  compressImageBlob,
+  formatFriendlyDate,
+  formatLookupCode,
+  normalizeLookupCode,
+  validateImageFile,
+} from '../lib/utils';
+import {
+  CheckIcon,
+  CloseIcon,
+  EyeOffIcon,
+  LetterIcon,
+  LockIcon,
+  MailboxIcon,
+  MailOpenIcon,
+  ReplyIcon,
+  UploadIcon,
+} from './Icons';
 import { Modal } from './Modal';
 
 const MAX_CONTENT_PRIVATE = 1000;
+const SENT_LETTERS_KEY = 'leighton_sent_letters_v1';
+const MAX_SAVED_LETTERS = 12;
+
+interface SavedLetter {
+  code: string;
+  title: string;
+  created_at: string;
+}
+
+function readSavedLetters(): SavedLetter[] {
+  try {
+    const raw = localStorage.getItem(SENT_LETTERS_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is SavedLetter =>
+          Boolean(item) &&
+          typeof (item as SavedLetter).code === 'string' &&
+          typeof (item as SavedLetter).title === 'string',
+      )
+      .slice(0, MAX_SAVED_LETTERS);
+  } catch {
+    return [];
+  }
+}
+
+function writeSavedLetters(list: SavedLetter[]): void {
+  try {
+    localStorage.setItem(SENT_LETTERS_KEY, JSON.stringify(list.slice(0, MAX_SAVED_LETTERS)));
+  } catch {
+    /* ignore */
+  }
+}
 
 interface MailboxModalProps {
   initialVisibility?: LetterVisibility;
@@ -37,7 +88,16 @@ export function MailboxModal({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [view, setView] = useState<'write' | 'check'>('write');
+  const [lookupCode, setLookupCode] = useState('');
+  const [codeCopied, setCodeCopied] = useState(false);
+  const [savedLetters, setSavedLetters] = useState<SavedLetter[]>(() => readSavedLetters());
+  const [checkCode, setCheckCode] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [checkError, setCheckError] = useState('');
+  const [checkResult, setCheckResult] = useState<LetterReplyInfo | null | undefined>(undefined);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const checkSeqRef = useRef(0);
 
   useEffect(() => {
     if (!imagePreview) return;
@@ -102,7 +162,7 @@ export function MailboxModal({
         const uploaded = await backend.uploadPrivateImage(imageBlob, 'jpg');
         imageRef = uploaded.path;
       }
-      await backend.sendLetter({
+      const result = await backend.sendLetter({
         nickname: anonymous ? '匿名的朋友' : nickname.trim(),
         contact: anonymous ? '' : contact.trim(),
         title: title.trim(),
@@ -117,6 +177,25 @@ export function MailboxModal({
           /* ignore */
         }
       }
+      const code = normalizeLookupCode(result.lookup_code ?? '');
+      setLookupCode(code);
+      setCodeCopied(false);
+      if (code) {
+        setSavedLetters((prev) => {
+          const entry: SavedLetter = {
+            code,
+            title: title.trim(),
+            created_at: new Date().toISOString(),
+          };
+          const next = [entry, ...prev.filter((item) => item.code !== code)].slice(
+            0,
+            MAX_SAVED_LETTERS,
+          );
+          writeSavedLetters(next);
+          return next;
+        });
+      }
+      setView('write');
       setSent(true);
       onSent?.();
     } catch (err) {
@@ -133,13 +212,98 @@ export function MailboxModal({
     setContact('');
     clearImage();
     setError('');
+    setLookupCode('');
+    setCodeCopied(false);
+    setView('write');
   };
+
+  const copyCode = async () => {
+    if (!lookupCode) return;
+    try {
+      await navigator.clipboard.writeText(formatLookupCode(lookupCode));
+      setCodeCopied(true);
+      window.setTimeout(() => setCodeCopied(false), 2000);
+    } catch {
+      /* 浏览器不支持剪贴板时忽略，用户可手动抄写 */
+    }
+  };
+
+  const runCheck = async (rawCode: string) => {
+    const normalized = normalizeLookupCode(rawCode);
+    setCheckCode(rawCode);
+    if (normalized.length < 8) {
+      setCheckError('请输入完整的回信查询码。');
+      setCheckResult(undefined);
+      return;
+    }
+    const seq = checkSeqRef.current + 1;
+    checkSeqRef.current = seq;
+    setChecking(true);
+    setCheckError('');
+    try {
+      const info = await backend.getLetterReply(normalized);
+      if (checkSeqRef.current !== seq) return;
+      setCheckResult(info);
+    } catch (err) {
+      if (checkSeqRef.current !== seq) return;
+      setCheckResult(undefined);
+      setCheckError(err instanceof Error ? err.message : '查询回信失败，请稍后再试。');
+    } finally {
+      if (checkSeqRef.current === seq) setChecking(false);
+    }
+  };
+
+  const openCheck = (code?: string) => {
+    setSent(false);
+    setView('check');
+    setCheckError('');
+    setCheckResult(undefined);
+    if (code) {
+      setCheckCode(code);
+      void runCheck(code);
+    }
+  };
+
+  const modalTitle = sent ? '信件已寄出' : view === 'check' ? '查看主人回信' : '给树的主人写一封信';
+  const modalSubtitle = sent
+    ? undefined
+    : view === 'check'
+      ? '输入寄信时拿到的查询码，读一读主人写给你的回信'
+      : '有些话，只想悄悄说给一个人听';
+
+  const modeTabs = (
+    <div className="letter-mode-tabs" role="tablist" aria-label="私人信箱">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={view === 'write'}
+        className={view === 'write' ? 'is-active' : ''}
+        onClick={() => setView('write')}
+      >
+        <LetterIcon size={15} />
+        写一封信
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={view === 'check'}
+        className={view === 'check' ? 'is-active' : ''}
+        onClick={() => {
+          setView('check');
+          setCheckError('');
+        }}
+      >
+        <MailOpenIcon size={15} />
+        查看主人回信
+      </button>
+    </div>
+  );
 
   return (
     <Modal
       onClose={onClose}
-      title={sent ? '信件已寄出' : '给树的主人写一封信'}
-      subtitle={sent ? undefined : '有些话，只想悄悄说给一个人听'}
+      title={modalTitle}
+      subtitle={modalSubtitle}
       size="md"
       className="mailbox-modal"
     >
@@ -191,18 +355,133 @@ export function MailboxModal({
           </div>
           <h3>信件已经寄出</h3>
           <p className="letter-sent-quote">「你的信件已经寄出，愿这份心意被温柔收藏。」</p>
-          <p className="letter-sent-sub">这封信只有网站主人能读到，其他访客无法查看。</p>
+          <p className="letter-sent-sub">
+            这封信只有网站主人能读到，其他访客无法查看。主人写下回信后，你可以凭查询码回来读信。
+          </p>
+          {lookupCode ? (
+            <div className="letter-sent-code">
+              <span className="letter-sent-code-label">回信查询码</span>
+              <strong>{formatLookupCode(lookupCode)}</strong>
+              <button type="button" className="btn-subtle small" onClick={() => void copyCode()}>
+                {codeCopied ? <CheckIcon size={13} /> : null}
+                {codeCopied ? '已复制' : '复制查询码'}
+              </button>
+              <p>请顺手保存这个查询码。之后打开「私人信箱 → 查看主人回信」输入它，就能读到主人的回信。</p>
+            </div>
+          ) : null}
           <div className="letter-sent-actions">
             <button type="button" className="btn-subtle" onClick={resetForm}>
               再写一封
             </button>
+            {lookupCode ? (
+              <button type="button" className="btn-subtle" onClick={() => openCheck(lookupCode)}>
+                <MailOpenIcon size={15} />
+                查看回信
+              </button>
+            ) : null}
             <button type="button" className="btn-gold" onClick={onClose}>
               回到圣诞树
             </button>
           </div>
         </div>
       ) : (
-        <form className="letter-form" onSubmit={handleSubmit}>
+        <>
+          {modeTabs}
+          {view === 'check' ? (
+            <div className="letter-check">
+              <form
+                className="letter-check-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void runCheck(checkCode);
+                }}
+              >
+                <label className="field">
+                  <span>回信查询码</span>
+                  <div className="letter-check-input-row">
+                    <input
+                      type="text"
+                      value={checkCode}
+                      onChange={(e) => setCheckCode(e.target.value)}
+                      placeholder="例如 A1B2-C3D4-E5F6"
+                      maxLength={20}
+                      autoComplete="off"
+                      spellCheck={false}
+                      disabled={checking}
+                    />
+                    <button type="submit" className="btn-gold" disabled={checking}>
+                      {checking ? '正在查询…' : '查询回信'}
+                    </button>
+                  </div>
+                </label>
+              </form>
+
+              {savedLetters.length > 0 ? (
+                <div className="letter-check-saved">
+                  <span className="letter-check-saved-title">这个浏览器寄出的信</span>
+                  <div className="letter-check-saved-list">
+                    {savedLetters.map((item) => (
+                      <button
+                        key={item.code}
+                        type="button"
+                        className="letter-check-chip"
+                        onClick={() => void runCheck(item.code)}
+                        disabled={checking}
+                      >
+                        <strong>{item.title}</strong>
+                        <small>
+                          {formatFriendlyDate(item.created_at)} · {formatLookupCode(item.code)}
+                        </small>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {checkError ? <p className="form-error">{checkError}</p> : null}
+
+              {checkResult !== undefined ? (
+                checkResult === null ? (
+                  <div className="letter-check-empty">
+                    <p>没有找到这封信。</p>
+                    <small>请检查回信查询码是否输入正确（共 12 位字母数字，可以带短横线）。</small>
+                  </div>
+                ) : (
+                  <div className="letter-check-result">
+                    <div className="letter-check-origin">
+                      <span className="letter-check-label">你的来信</span>
+                      <strong>{checkResult.title}</strong>
+                      <small>{formatFriendlyDate(checkResult.created_at)}</small>
+                      <p>{checkResult.content}</p>
+                    </div>
+                    {checkResult.reply ? (
+                      <div className="letter-check-reply">
+                        <span className="letter-check-reply-label">
+                          <ReplyIcon size={13} />
+                          主人的回信
+                          {checkResult.replied_at
+                            ? ` · ${formatFriendlyDate(checkResult.replied_at)}`
+                            : ''}
+                        </span>
+                        <p>{checkResult.reply}</p>
+                      </div>
+                    ) : (
+                      <div className="letter-check-waiting">
+                        <p>主人还没有回信。</p>
+                        <small>回信寄出后，再输入这个查询码就能读到啦。</small>
+                      </div>
+                    )}
+                  </div>
+                )
+              ) : null}
+
+              <p className="form-note">
+                <LockIcon size={13} />
+                查询码只有寄信人自己知道，只能查看这一封信的回信，无法查看其他信件。
+              </p>
+            </div>
+          ) : (
+            <form className="letter-form" onSubmit={handleSubmit}>
           <div className="letter-visibility" role="group" aria-label="信件类型">
             <button
               type="button"
@@ -335,7 +614,9 @@ export function MailboxModal({
               {sending ? '正在寄出…' : '投进红色信箱'}
             </button>
           </div>
-        </form>
+            </form>
+          )}
+        </>
       )}
     </Modal>
   );

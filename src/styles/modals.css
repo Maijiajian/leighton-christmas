@@ -1720,6 +1720,249 @@
   margin-top: 8px;
 }
 
+/* ---------- 主人回信 ---------- */
+
+.letter-mode-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 200, 106, 0.16);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.letter-mode-tabs button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.letter-mode-tabs button:hover {
+  color: var(--ink);
+}
+
+.letter-mode-tabs button.is-active {
+  background: linear-gradient(135deg, #ffe6a8, #d9983c);
+  color: #3a2409;
+  font-weight: 600;
+}
+
+.letter-sent-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  border: 1px dashed rgba(244, 200, 106, 0.42);
+  background: rgba(244, 200, 106, 0.07);
+}
+
+.letter-sent-code-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+
+.letter-sent-code strong {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 20px;
+  letter-spacing: 0.16em;
+  color: var(--gold-bright);
+}
+
+.letter-sent-code p {
+  max-width: 360px;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink-faint);
+}
+
+.letter-check {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.letter-check-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.letter-check-input-row input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+
+.letter-check-input-row .btn-gold {
+  flex-shrink: 0;
+}
+
+.letter-check-saved {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.letter-check-saved-title {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+
+.letter-check-saved-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.letter-check-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 200, 106, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+  text-align: left;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.letter-check-chip:hover:not(:disabled) {
+  border-color: rgba(244, 200, 106, 0.5);
+  background: rgba(244, 200, 106, 0.08);
+}
+
+.letter-check-chip strong {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.letter-check-chip small {
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+.letter-check-empty,
+.letter-check-waiting {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px dashed rgba(244, 200, 106, 0.24);
+  background: rgba(255, 255, 255, 0.025);
+  text-align: center;
+}
+
+.letter-check-empty p,
+.letter-check-waiting p {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.letter-check-empty small,
+.letter-check-waiting small {
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink-faint);
+}
+
+.letter-check-result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.letter-check-origin {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 4px 14px 14px 4px;
+  border-left: 2.5px solid rgba(244, 200, 106, 0.5);
+  background: rgba(244, 200, 106, 0.06);
+  text-align: left;
+}
+
+.letter-check-label,
+.letter-check-reply-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+
+.letter-check-origin strong {
+  font-family: var(--serif-zh);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.letter-check-origin small {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.letter-check-origin p {
+  margin: 6px 0 0;
+  font-family: var(--serif-zh);
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.letter-check-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 15px;
+  border-radius: 4px 14px 14px 4px;
+  border-left: 2.5px solid #4fbf8a;
+  background: rgba(111, 224, 168, 0.09);
+  text-align: left;
+}
+
+.letter-check-reply-label {
+  color: #8fe0b5;
+}
+
+.letter-check-reply p {
+  margin: 0;
+  font-family: var(--serif-zh);
+  font-size: 14.5px;
+  line-height: 2;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- 礼物盒 ---------- */
 
 .gifts-modal .modal-body {
