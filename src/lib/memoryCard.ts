@@ -146,6 +146,9 @@ export function getMemoryCardTheme(type: MemoryCardOrnamentType): MemoryCardThem
 const CARD_W = 1080;
 const CARD_H = 1440;
 
+/** 纪念卡上的赠礼人（固定显示） */
+const GIVER_NAME = 'Mr.leighton';
+
 const FONT_ZH = '"Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif';
 const FONT_EN = 'Georgia, "Times New Roman", "Noto Serif", serif';
 
@@ -256,12 +259,17 @@ function drawSpacedText(
   ctx.textAlign = previousAlign;
 }
 
+const NO_LINE_START = '」』）】》〉、。，．！？：；,.!?:;)]}…';
+const NO_LINE_END = '「『（【《〈([{';
+
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const lines: string[] = [];
   let line = '';
   for (const ch of Array.from(text)) {
     const next = line + ch;
-    if (line && ctx.measureText(next).width > maxWidth) {
+    const cannotBreak =
+      NO_LINE_START.includes(ch) || (line.length > 0 && NO_LINE_END.includes(line[line.length - 1]));
+    if (line && ctx.measureText(next).width > maxWidth && !cannotBreak) {
       lines.push(line);
       line = ch;
     } else {
@@ -542,26 +550,24 @@ export async function renderMemoryCard(options: MemoryCardOptions): Promise<stri
   ctx.font = `400 34px ${FONT_ZH}`;
   ctx.fillStyle = 'rgba(245, 236, 217, 0.94)';
   const blessText = `「${theme.blessing}」`;
-  const lines = wrapLines(ctx, blessText, 800);
-  const lineHeight = 58;
-  const blessTop = 1004;
+  const lines = wrapLines(ctx, blessText, 820);
+  const lineHeight = 56;
+  const blessTop = 998;
   lines.forEach((line, i) => {
     ctx.fillText(line, CARD_W / 2, blessTop + i * lineHeight);
   });
-  const contentBottom = blessTop + (lines.length - 1) * lineHeight + 24;
 
-  // ---------- 昵称铭牌 ----------
-  const pillH = 66;
-  const pillY = contentBottom + 40;
-  ctx.font = `600 32px ${FONT_ZH}`;
-  const nickLabel = '赠礼人';
-  const nickText = `· ${nickname}`;
+  // ---------- 受赠人昵称铭牌 ----------
+  const pillH = 62;
+  const pillY = 1100;
+  const recipientLabel = '致';
+  const recipientText = `· ${nickname}`;
   ctx.font = `400 26px ${FONT_ZH}`;
-  const labelW = ctx.measureText(nickLabel).width;
+  const recipientLabelW = ctx.measureText(recipientLabel).width;
   ctx.font = `600 34px ${FONT_ZH}`;
-  const nameW = ctx.measureText(nickText).width;
-  const innerW = labelW + 12 + nameW;
-  const pillW = Math.min(660, Math.max(340, innerW + 150));
+  const recipientNameW = ctx.measureText(recipientText).width;
+  const recipientInnerW = recipientLabelW + 12 + recipientNameW;
+  const pillW = Math.min(660, Math.max(340, recipientInnerW + 150));
   const pillX = CARD_W / 2 - pillW / 2;
 
   ctx.save();
@@ -573,27 +579,46 @@ export async function renderMemoryCard(options: MemoryCardOptions): Promise<stri
   ctx.stroke();
   ctx.restore();
 
-  const textStartX = CARD_W / 2 - innerW / 2;
+  const textStartX = CARD_W / 2 - recipientInnerW / 2;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.font = `400 26px ${FONT_ZH}`;
   ctx.fillStyle = hexToRgba(theme.accent, 0.7);
-  ctx.fillText(nickLabel, textStartX, pillY + pillH / 2 + 1);
+  ctx.fillText(recipientLabel, textStartX, pillY + pillH / 2 + 1);
   ctx.font = `600 34px ${FONT_ZH}`;
   ctx.fillStyle = '#ffe9a8';
-  ctx.fillText(nickText, textStartX + labelW + 12, pillY + pillH / 2 + 1);
+  ctx.fillText(recipientText, textStartX + recipientLabelW + 12, pillY + pillH / 2 + 1);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'center';
 
   drawSparkle(ctx, pillX + 44, pillY + pillH / 2, 11, goldGradient(ctx, pillX + 26, pillY + 20, pillX + 62, pillY + 46));
   drawSparkle(ctx, pillX + pillW - 44, pillY + pillH / 2, 11, goldGradient(ctx, pillX + pillW - 62, pillY + 20, pillX + pillW - 26, pillY + 46));
 
+  // ---------- 赠礼人（固定为圣诞树的主人 Mr.leighton） ----------
+  const giverY = 1218;
+  ctx.font = `400 26px ${FONT_ZH}`;
+  const giverLabel = '赠礼人';
+  const giverLabelW = ctx.measureText(giverLabel).width;
+  ctx.font = `italic 600 34px ${FONT_EN}`;
+  const giverName = `· ${GIVER_NAME}`;
+  const giverNameW = ctx.measureText(giverName).width;
+  const giverTotal = giverLabelW + 12 + giverNameW;
+  const giverX = CARD_W / 2 - giverTotal / 2;
+  ctx.textAlign = 'left';
+  ctx.font = `400 26px ${FONT_ZH}`;
+  ctx.fillStyle = hexToRgba(theme.accent, 0.72);
+  ctx.fillText(giverLabel, giverX, giverY);
+  ctx.font = `italic 600 34px ${FONT_EN}`;
+  ctx.fillStyle = goldGradient(ctx, CARD_W / 2 - 200, 0, CARD_W / 2 + 200, 0);
+  ctx.fillText(giverName, giverX + giverLabelW + 12, giverY);
+  ctx.textAlign = 'center';
+
   // ---------- 赠送日期 ----------
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
-  ctx.font = `600 30px ${FONT_EN}`;
+  ctx.font = `600 28px ${FONT_EN}`;
   ctx.fillStyle = goldGradient(ctx, CARD_W / 2 - 200, 0, CARD_W / 2 + 200, 0);
-  drawSpacedText(ctx, `${year}.${month}.${day}`, CARD_W / 2, pillY + pillH + 62, 7);
+  drawSpacedText(ctx, `${year}.${month}.${day}`, CARD_W / 2, 1268, 7);
 
   // ---------- 页脚 ----------
   ctx.strokeStyle = hexToRgba(theme.accent, 0.35);
