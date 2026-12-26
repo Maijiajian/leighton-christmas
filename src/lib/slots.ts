@@ -80,9 +80,9 @@ export interface OrnamentLayoutResult {
   positions: Map<number, OrnamentSpot>;
 }
 
-/** 挂饰占位尺寸（未缩放），与 CSS 里的 8.6% / 12.4% 宽度保持一致 */
+/** 挂饰占位尺寸（未缩放），与 CSS 里的 8.6% / 12.4% 宽度、以及照片 100:118 的比例保持一致 */
 const SMALL_BOX = { w: TREE_W * 0.086, h: TREE_W * 0.086 * 1.25 };
-const LARGE_BOX = { w: TREE_W * 0.124, h: TREE_W * 0.124 * 1.28 };
+const LARGE_BOX = { w: TREE_W * 0.124, h: TREE_W * 0.124 * 1.18 };
 /** 挂饰顶部是一截细吊绳，算遮挡时忽略上面这一段 */
 const STRING_INSET = 0.26;
 /** 挂饰最低只垂到这里，下面留给雪地上的礼物盒与信箱 */

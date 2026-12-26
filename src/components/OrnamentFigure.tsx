@@ -16,7 +16,7 @@ export const OrnamentFigure = memo(function OrnamentFigure({ type, url }: Orname
     return (
       <span className="orn-figure orn-figure-photo">
         <span className="orn-figure-clip" aria-hidden="true" />
-        <span className="orn-figure-card">
+        <span className="orn-figure-frame">
           {url ? (
             <img
               className="orn-figure-photo-img"
@@ -29,9 +29,6 @@ export const OrnamentFigure = memo(function OrnamentFigure({ type, url }: Orname
           ) : (
             <span className="orn-figure-photo-fallback" aria-hidden="true" />
           )}
-          <span className="orn-figure-caption" aria-hidden="true">
-            merry &amp; bright
-          </span>
         </span>
       </span>
     );
