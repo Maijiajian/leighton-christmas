@@ -96,6 +96,7 @@ export function MemoryCardModal({
           nickname,
           date: new Date(),
           ornamentSvg,
+          photoUrl: type === 'photo' ? imageDataUrl : null,
           siteName,
         });
         if (!alive) return;

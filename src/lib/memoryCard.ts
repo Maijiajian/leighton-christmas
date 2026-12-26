@@ -325,6 +325,8 @@ export interface MemoryCardOptions {
   date?: Date;
   /** 独立可渲染的挂饰 SVG（已内嵌图片与渐变定义） */
   ornamentSvg: string;
+  /** 访客上传的原图（data URL）；有值时正中央直接放这张图，而不是拍立得造型的图案 */
+  photoUrl?: string | null;
   siteName?: string;
 }
 
@@ -527,24 +529,64 @@ export async function renderMemoryCard(options: MemoryCardOptions): Promise<stri
     ctx.fill();
   }
 
-  const ornamentImg = await loadSvgImage(options.ornamentSvg);
-  try {
-    const { w: ow, h: oh } = parseSvgSize(options.ornamentSvg);
-    const maxW = radius * 1.3;
-    const maxH = radius * 1.44;
-    const scale = Math.min(maxW / ow, maxH / oh);
-    const dw = ow * scale;
-    const dh = oh * scale;
-    const dx = cx - dw / 2;
-    const dy = cy - dh / 2 + 6;
+  const photoImg = options.photoUrl ? await loadImage(options.photoUrl) : null;
+
+  if (photoImg && photoImg.naturalWidth > 0) {
+    // 上传的照片：直接铺满奖章内圈（圆形裁切），不使用拍立得相框图案
+    const clipR = radius - 30;
+    const size = clipR * 2;
+    const cover = Math.max(size / photoImg.naturalWidth, size / photoImg.naturalHeight);
+    const dw = photoImg.naturalWidth * cover;
+    const dh = photoImg.naturalHeight * cover;
+
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-    ctx.shadowBlur = 36;
-    ctx.shadowOffsetY = 16;
-    ctx.drawImage(ornamentImg, dx, dy, dw, dh);
+    ctx.beginPath();
+    ctx.arc(cx, cy, clipR, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(photoImg, cx - dw / 2, cy - dh / 2, dw, dh);
+
+    // 玻璃光泽 + 内圈暗角，像嵌在金托里的纪念章
+    const sheen = ctx.createLinearGradient(cx - clipR, cy - clipR, cx + clipR * 0.4, cy + clipR * 0.7);
+    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
+    sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.05)');
+    sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(cx - clipR, cy - clipR, clipR * 2, clipR * 2);
+
+    const vignette = ctx.createRadialGradient(cx, cy, clipR * 0.55, cx, cy, clipR);
+    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vignette.addColorStop(1, 'rgba(0, 0, 0, 0.4)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(cx - clipR, cy - clipR, clipR * 2, clipR * 2);
     ctx.restore();
-  } finally {
-    URL.revokeObjectURL(ornamentImg.src);
+
+    ctx.save();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = goldGradient(ctx, cx - clipR, cy - clipR, cx + clipR, cy + clipR);
+    ctx.beginPath();
+    ctx.arc(cx, cy, clipR - 3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    const ornamentImg = await loadSvgImage(options.ornamentSvg);
+    try {
+      const { w: ow, h: oh } = parseSvgSize(options.ornamentSvg);
+      const maxW = radius * 1.3;
+      const maxH = radius * 1.44;
+      const scale = Math.min(maxW / ow, maxH / oh);
+      const dw = ow * scale;
+      const dh = oh * scale;
+      const dx = cx - dw / 2;
+      const dy = cy - dh / 2 + 6;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 36;
+      ctx.shadowOffsetY = 16;
+      ctx.drawImage(ornamentImg, dx, dy, dw, dh);
+      ctx.restore();
+    } finally {
+      URL.revokeObjectURL(ornamentImg.src);
+    }
   }
 
   // ---------- 挂饰名称 + 专属称号 ----------
