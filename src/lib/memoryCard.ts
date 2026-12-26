@@ -118,8 +118,8 @@ export const MEMORY_CARD_THEMES: Record<MemoryCardOrnamentType, MemoryCardTheme>
     stars: '#fff0f7',
   },
   photo: {
-    label: '拍立得照片',
-    title: '时光收藏家',
+    label: '',
+    title: '光影留念',
     blessing: '愿这一帧光阴，永远停在最想留住的瞬间。',
     bgTop: '#141b22',
     bgBottom: '#2c3a3f',
@@ -592,9 +592,11 @@ export async function renderMemoryCard(options: MemoryCardOptions): Promise<stri
   // ---------- 挂饰名称 + 专属称号 ----------
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `400 30px ${FONT_ZH}`;
-  ctx.fillStyle = hexToRgba(theme.accent, 0.85);
-  drawSpacedText(ctx, theme.label, CARD_W / 2, 808, 8);
+  if (theme.label) {
+    ctx.font = `400 30px ${FONT_ZH}`;
+    ctx.fillStyle = hexToRgba(theme.accent, 0.85);
+    drawSpacedText(ctx, theme.label, CARD_W / 2, 808, 8);
+  }
 
   let titleSize = 78;
   ctx.font = `700 ${titleSize}px ${FONT_ZH}`;
