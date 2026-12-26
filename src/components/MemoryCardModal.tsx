@@ -8,29 +8,18 @@ interface MemoryCardModalProps {
   type: MemoryCardOrnamentType;
   nickname: string;
   siteName?: string;
-  /** 照片 / 手绘挂饰的本地上传预览地址（blob: 或 data:），用于把图片放进纪念卡正中间 */
-  imageUrl?: string | null;
+  /** 照片 / 手绘挂饰上传的原图，用于把图片放进纪念卡正中间 */
+  imageBlob?: Blob | null;
   onClose: () => void;
 }
 
 const UNWRAP_MS = 1900;
 
-async function toDataUrl(src: string): Promise<string | null> {
-  try {
-    const res = await fetch(src);
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    return await blobToDataUrl(blob);
-  } catch {
-    return null;
-  }
-}
-
 export function MemoryCardModal({
   type,
   nickname,
   siteName,
-  imageUrl,
+  imageBlob,
   onClose,
 }: MemoryCardModalProps) {
   const [stage, setStage] = useState<'unwrap' | 'card' | 'error'>('unwrap');
@@ -54,22 +43,25 @@ export function MemoryCardModal({
     };
   }, [onClose]);
 
-  // 把上传的图片转成可内嵌进 SVG 的 data URL
+  // 用 FileReader 把上传的原图读成 data URL（不走网络请求，避免被 CSP 拦截）
   useEffect(() => {
     let alive = true;
     setImageDataUrl(undefined);
-    if (!imageUrl) {
+    if (!imageBlob) {
       setImageDataUrl(null);
       return;
     }
-    (async () => {
-      const data = await toDataUrl(imageUrl);
-      if (alive) setImageDataUrl(data);
-    })();
+    blobToDataUrl(imageBlob)
+      .then((data) => {
+        if (alive) setImageDataUrl(data);
+      })
+      .catch(() => {
+        if (alive) setImageDataUrl(null);
+      });
     return () => {
       alive = false;
     };
-  }, [imageUrl]);
+  }, [imageBlob]);
 
   // 挂饰图案与图片都就绪后，在页面本地画出 1080×1440 纪念卡
   useEffect(() => {

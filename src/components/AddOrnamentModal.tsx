@@ -288,7 +288,7 @@ export function AddOrnamentModal({
         type={type ?? 'star'}
         nickname={nickname.trim()}
         siteName={siteName}
-        imageUrl={type === 'photo' ? photoPreview : type === 'drawing' ? drawingPreview : null}
+        imageBlob={type === 'photo' ? photoBlob : type === 'drawing' ? drawingBlob : null}
         onClose={onClose}
       />
     );
