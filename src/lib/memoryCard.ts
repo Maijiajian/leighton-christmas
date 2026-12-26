@@ -309,6 +309,16 @@ function loadSvgImage(svgMarkup: string): Promise<HTMLImageElement> {
   });
 }
 
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 export interface MemoryCardOptions {
   type: MemoryCardOrnamentType;
   nickname: string;
@@ -356,6 +366,27 @@ export async function renderMemoryCard(options: MemoryCardOptions): Promise<stri
   glowCorner.addColorStop(1, hexToRgba(theme.accent, 0));
   ctx.fillStyle = glowCorner;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+  // 背景里的手绘圣诞树（与网站主视觉同一颗树，淡淡的作为底纹）
+  const treeImg = await loadImage('/hand-tree.png');
+  if (treeImg && treeImg.naturalWidth > 0) {
+    const treeH = 1060;
+    const treeW = (treeH * treeImg.naturalWidth) / treeImg.naturalHeight;
+    const tx = (CARD_W - treeW) / 2;
+    const ty = 150;
+    ctx.save();
+    ctx.globalAlpha = 0.42;
+    ctx.drawImage(treeImg, tx, ty, treeW, treeH);
+    ctx.restore();
+  }
+
+  // 文字区域加一层柔和暗角，保证在圣诞树底纹上依然清晰
+  const veil = ctx.createLinearGradient(0, 760, 0, CARD_H - 60);
+  veil.addColorStop(0, 'rgba(4, 8, 16, 0)');
+  veil.addColorStop(0.4, 'rgba(4, 8, 16, 0.36)');
+  veil.addColorStop(1, 'rgba(4, 8, 16, 0.46)');
+  ctx.fillStyle = veil;
+  ctx.fillRect(0, 760, CARD_W, CARD_H - 820);
 
   // 星光纹理：细密星屑 + 四角星光
   for (let i = 0; i < 280; i += 1) {
@@ -464,7 +495,7 @@ export async function renderMemoryCard(options: MemoryCardOptions): Promise<stri
 
   const disc = ctx.createRadialGradient(cx - 60, cy - 80, 20, cx, cy, radius);
   disc.addColorStop(0, hexToRgba(theme.glow, 0.24));
-  disc.addColorStop(1, 'rgba(4, 10, 20, 0.42)');
+  disc.addColorStop(1, 'rgba(4, 10, 20, 0.55)');
   ctx.fillStyle = disc;
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { renderMemoryCard, type MemoryCardOrnamentType } from '../lib/memoryCard';
-import { blobToDataUrl, prefersReducedMotion } from '../lib/utils';
+import { blobToDataUrl, dataUrlToBlob, prefersReducedMotion } from '../lib/utils';
 import { SparkleIcon } from './Icons';
 import { OrnamentArt } from './OrnamentArt';
 
@@ -36,6 +36,7 @@ export function MemoryCardModal({
   const [stage, setStage] = useState<'unwrap' | 'card' | 'error'>('unwrap');
   const [cardUrl, setCardUrl] = useState('');
   const [hintFlash, setHintFlash] = useState(false);
+  const [toastText, setToastText] = useState('');
   /** undefined = 正在读取图片；null = 没有图片（或读取失败，使用默认图案） */
   const [imageDataUrl, setImageDataUrl] = useState<string | null | undefined>(undefined);
   const holderRef = useRef<HTMLDivElement | null>(null);
@@ -115,36 +116,50 @@ export function MemoryCardModal({
     };
   }, [imageDataUrl, type, nickname, siteName]);
 
+  const showToastText = useCallback((text: string) => {
+    setToastText(text);
+    window.setTimeout(() => setToastText((current) => (current === text ? '' : current)), 2800);
+  }, []);
+
   const saveCard = useCallback(async () => {
     if (!cardUrl) return;
     const safeName = (nickname || '朋友').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 16) || '朋友';
     const fileName = `圣诞纪念卡-${safeName}.png`;
     const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
 
+    const triggerDownload = (href: string, revokeUrl?: string) => {
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = fileName;
+      link.rel = 'noopener';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      if (revokeUrl) window.setTimeout(() => URL.revokeObjectURL(revokeUrl), 30000);
+    };
+
+    const weChatFallbackHint = () => {
+      setHintFlash(true);
+      window.setTimeout(() => setHintFlash(false), 2400);
+    };
+
     try {
-      const blob = await (await fetch(cardUrl)).blob();
-      const file = new File([blob], fileName, { type: 'image/png' });
-      if (!isWeChat && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: '我的专属圣诞纪念卡' });
-        return;
-      }
+      const blob = dataUrlToBlob(cardUrl);
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, url);
     } catch {
-      /* 分享不可用时继续尝试下载 */
+      /* 退回到 data URL 直接下载 */
+      triggerDownload(cardUrl);
     }
 
     if (isWeChat) {
-      setHintFlash(true);
-      window.setTimeout(() => setHintFlash(false), 2400);
-      return;
+      weChatFallbackHint();
+      showToastText('已触发保存，若未自动保存请长按图片');
+    } else {
+      showToastText('已开始自动保存');
     }
-
-    const link = document.createElement('a');
-    link.href = cardUrl;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  }, [cardUrl, nickname]);
+  }, [cardUrl, nickname, showToastText]);
 
   return (
     <div
@@ -242,6 +257,11 @@ export function MemoryCardModal({
                 返回圣诞树
               </button>
             </div>
+            {toastText ? (
+              <p className="memory-card-toast" role="status">
+                {toastText}
+              </p>
+            ) : null}
           </>
         ) : null}
 

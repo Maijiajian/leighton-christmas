@@ -2765,6 +2765,14 @@
   min-width: 150px;
 }
 
+.memory-card-toast {
+  margin: -2px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+  animation: muTextIn 0.3s var(--ease-soft) both;
+}
+
 @media (max-width: 640px) {
   .memory-card-backdrop {
     padding: 12px;
