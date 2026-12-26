@@ -535,6 +535,7 @@ export function Home() {
           key={modal.initialType ?? 'add-default'}
           initialType={modal.initialType ?? null}
           ornaments={ornaments}
+          siteName={settings.site_name}
           onClose={closeModal}
           onCreated={handleOrnamentCreated}
           onRefreshOrnaments={refreshOrnamentsOnly}

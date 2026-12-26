@@ -2455,3 +2455,329 @@
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   专属圣诞纪念卡（拆礼物动画 + 纪念卡弹窗）
+   ========================================================================== */
+
+.memory-card-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 7, 14, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: backdropIn 0.25s ease both;
+}
+
+.memory-card-panel {
+  width: min(430px, 100%);
+  max-height: 94vh;
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 18px 20px;
+  border-radius: 26px;
+  border: 1px solid rgba(244, 200, 106, 0.3);
+  background: linear-gradient(165deg, rgba(13, 31, 53, 0.97), rgba(5, 14, 26, 0.98));
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation: modalIn 0.32s var(--ease-soft) both;
+}
+
+.memory-card-svg-holder {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---- 拆礼物动画 ---- */
+
+.memory-unwrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 320px;
+  padding: 16px 8px;
+}
+
+.memory-unwrap-glow {
+  position: absolute;
+  top: 136px;
+  left: 50%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 200, 106, 0.42), rgba(244, 200, 106, 0) 68%);
+  animation: muGlowPulse 1.8s var(--ease-soft) both;
+  pointer-events: none;
+}
+
+.memory-unwrap-gift {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  overflow: visible;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
+  animation: muGiftShake 1.8s var(--ease-soft) both;
+}
+
+.mu-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: muBurst 1.8s ease-out both;
+}
+
+.mu-lid {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: muLidFly 1.8s cubic-bezier(0.22, 0.8, 0.28, 1) both;
+}
+
+.mu-sparks circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: muSpark 1.8s ease-out both;
+}
+
+.mu-sparks circle:nth-child(2n) {
+  animation-delay: 0.12s;
+}
+
+.mu-sparks circle:nth-child(3n) {
+  animation-delay: 0.22s;
+}
+
+.memory-unwrap-text {
+  margin: 0;
+  font-family: var(--serif-zh);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+  animation: muTextIn 0.5s var(--ease-soft) both;
+}
+
+@keyframes muGiftShake {
+  0% {
+    transform: translateY(10px) scale(0.9) rotate(0deg);
+    opacity: 0.6;
+  }
+  12% {
+    transform: translateY(0) scale(1) rotate(-4deg);
+    opacity: 1;
+  }
+  24% {
+    transform: rotate(4deg);
+  }
+  36% {
+    transform: rotate(-4deg);
+  }
+  48% {
+    transform: rotate(3deg);
+  }
+  60% {
+    transform: rotate(-2deg) scale(1.03);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes muLidFly {
+  0%,
+  46% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-42px) rotate(-14deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-74px) rotate(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes muBurst {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes muSpark {
+  0%,
+  42% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.4);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(-12px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-42px) scale(0.9);
+  }
+}
+
+@keyframes muGlowPulse {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  68% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+  100% {
+    opacity: 0.2;
+    transform: translate(-50%, -50%) scale(1.3);
+  }
+}
+
+@keyframes muTextIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- 纪念卡展示 ---- */
+
+.memory-card-frame {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(244, 200, 106, 0.35);
+  animation: memoryCardIn 0.6s var(--ease-soft) both;
+}
+
+.memory-card-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 62vh;
+  max-height: 62dvh;
+  user-select: none;
+  -webkit-touch-callout: default;
+}
+
+@keyframes memoryCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94) rotate(-1.5deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.015) rotate(0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.memory-card-tip {
+  margin: 0;
+  text-align: center;
+  font-family: var(--serif-zh);
+  font-size: 13.5px;
+  line-height: 1.75;
+  letter-spacing: 0.03em;
+  color: var(--gold-bright);
+}
+
+.memory-card-tip.is-flash {
+  animation: memoryTipFlash 1.4s ease;
+}
+
+@keyframes memoryTipFlash {
+  0%,
+  100% {
+    color: var(--gold-bright);
+    text-shadow: none;
+    transform: scale(1);
+  }
+  30% {
+    color: #fff;
+    text-shadow: 0 0 18px rgba(244, 200, 106, 0.85);
+    transform: scale(1.06);
+  }
+  60% {
+    color: #fff;
+    text-shadow: 0 0 18px rgba(244, 200, 106, 0.85);
+    transform: scale(1.04);
+  }
+}
+
+.memory-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.memory-card-actions .btn-gold,
+.memory-card-actions .btn-subtle {
+  flex: 1 1 auto;
+  min-width: 150px;
+}
+
+@media (max-width: 640px) {
+  .memory-card-backdrop {
+    padding: 12px;
+  }
+
+  .memory-card-panel {
+    padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 22px;
+    gap: 12px;
+  }
+
+  .memory-card-actions .btn-gold,
+  .memory-card-actions .btn-subtle {
+    flex: 1 1 100%;
+  }
+}

@@ -10,9 +10,9 @@ import {
   EyeIcon,
   ImageIcon,
   LockIcon,
-  SparkleIcon,
   UploadIcon,
 } from './Icons';
+import { MemoryCardModal } from './MemoryCardModal';
 import { Modal } from './Modal';
 import { OrnamentArt } from './OrnamentArt';
 import { PhotoCropper } from './PhotoCropper';
@@ -24,6 +24,7 @@ type Step = 1 | 2 | 3 | 4;
 interface AddOrnamentModalProps {
   initialType?: MediaType | null;
   ornaments: Ornament[];
+  siteName?: string;
   onClose: () => void;
   onCreated: (ornamentId: string) => void;
   onRefreshOrnaments: () => Promise<void>;
@@ -32,6 +33,7 @@ interface AddOrnamentModalProps {
 export function AddOrnamentModal({
   initialType = null,
   ornaments,
+  siteName,
   onClose,
   onCreated,
   onRefreshOrnaments,
@@ -71,9 +73,6 @@ export function AddOrnamentModal({
   const [error, setError] = useState('');
   const [createdId, setCreatedId] = useState<string | null>(null);
 
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
   useEffect(() => {
     if (!photoPreview) return;
     return () => URL.revokeObjectURL(photoPreview);
@@ -83,12 +82,6 @@ export function AddOrnamentModal({
     if (!drawingPreview) return;
     return () => URL.revokeObjectURL(drawingPreview);
   }, [drawingPreview]);
-
-  useEffect(() => {
-    if (!createdId) return;
-    const timer = window.setTimeout(() => onCloseRef.current(), 2800);
-    return () => window.clearTimeout(timer);
-  }, [createdId]);
 
   const occupied = useMemo(() => new Set(ornaments.map((o) => o.slot)), [ornaments]);
 
@@ -291,31 +284,13 @@ export function AddOrnamentModal({
 
   if (createdId) {
     return (
-      <Modal onClose={onClose} size="sm" className="add-ornament-modal is-success">
-        <div className="ornament-success">
-          <div className="success-halo" aria-hidden="true">
-            <SparkleIcon size={34} />
-          </div>
-          <h2>{visibility === 'private' ? '一份秘密心愿已经挂上树梢' : '挂饰已经点亮'}</h2>
-          <p>
-            {visibility === 'private'
-              ? '树上会多出一枚神秘的金色挂饰，祝福内容只有植树人能看到。'
-              : '你的心意已经挂在圣诞树上，愿它被每一个路过的人温柔看见。'}
-          </p>
-          <div className="success-preview" aria-hidden="true">
-            {type ? (
-              <OrnamentArt
-                type={type}
-                photoUrl={photoPreview || null}
-                drawingUrl={drawingPreview || null}
-              />
-            ) : null}
-          </div>
-          <button type="button" className="btn-gold" onClick={onClose}>
-            去树上看看
-          </button>
-        </div>
-      </Modal>
+      <MemoryCardModal
+        type={type ?? 'star'}
+        nickname={nickname.trim()}
+        siteName={siteName}
+        imageUrl={type === 'photo' ? photoPreview : type === 'drawing' ? drawingPreview : null}
+        onClose={onClose}
+      />
     );
   }
 

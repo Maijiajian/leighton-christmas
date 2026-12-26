@@ -1,7 +1,13 @@
 /** 全局 SVG 渐变与裁剪定义：所有挂饰插画共享，避免多实例 ID 冲突 */
 export function GlobalDefs() {
   return (
-    <svg width="0" height="0" style={{ position: 'absolute', width: 0, height: 0 }} aria-hidden="true">
+    <svg
+      id="ornament-global-defs"
+      width="0"
+      height="0"
+      style={{ position: 'absolute', width: 0, height: 0 }}
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id="grad-gold" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff8d9" />
