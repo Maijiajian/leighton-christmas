@@ -95,13 +95,15 @@ const BOX_GAP = 2;
  * 这样稀疏时保持原尺寸、完全不挡；挂饰很多时自动缩小，仍然尽量不互相遮挡。
  */
 const ATTEMPTS: { scale: number; tolerance: number }[] = [
-  ...[1, 0.94, 0.88, 0.82, 0.76, 0.72, 0.68, 0.64, 0.6, 0.56].map((scale) => ({
+  ...[1, 0.94, 0.88, 0.82, 0.76, 0.72, 0.68, 0.64, 0.6, 0.56, 0.52, 0.48].map((scale) => ({
     scale,
     tolerance: 0,
   })),
-  ...[1, 0.94, 0.88, 0.82, 0.76, 0.72, 0.68].map((scale) => ({ scale, tolerance: 0.12 })),
-  ...[1, 0.92, 0.84, 0.76].map((scale) => ({ scale, tolerance: 0.24 })),
-  { scale: 0.7, tolerance: 1 },
+  { scale: 0.76, tolerance: 0.1 },
+  { scale: 0.68, tolerance: 0.14 },
+  { scale: 0.6, tolerance: 0.18 },
+  { scale: 0.54, tolerance: 0.24 },
+  { scale: 0.5, tolerance: 1 },
 ];
 
 /** 礼物盒在树底雪地上的位置（百分比坐标；y 为盒子底部锚点），放在树干两侧，不挡挂饰 */
@@ -302,23 +304,58 @@ function toLayoutResult(placement: Map<number, PlacedSpot>, scale: number): Orna
   return { scale, positions };
 }
 
+function nominalOf(slot: number): { x: number; y: number } {
+  const pos = getSlotPosition(slot);
+  return { x: (pos.x / 100) * TREE_W, y: (pos.y / 100) * TREE_H };
+}
+
+/**
+ * 提前规划：当前这一批挂饰排好之后，还要能再放下一枚大号挂饰。
+ * 满足这一条才接受这个排布方案，于是任何时刻新挂饰都有位置，而不用挤掉别人。
+ */
+function hasRoomForNext(
+  placed: PlacedSpot[],
+  lastSlot: number,
+  scale: number,
+  tolerance: number,
+  obstacles: StageBox[],
+): boolean {
+  return (
+    findSpot(nominalOf(lastSlot + 1), LARGE_BOX, scale, tolerance, placed, obstacles) !== null
+  );
+}
+
 /**
  * 排布所有挂饰：每枚挂饰优先放在自己的悬挂点，被占了就找最近的空位；
- * 实在放不下时整体缩小一点再试，目标是每一枚挂饰都完整可见、互不遮挡。
+ * 实在放不下时整体缩小一点再试，目标是每一枚挂饰都完整可见、互不遮挡，
+ * 并且始终给「下一枚挂饰」留好位置。
  */
 export function layoutOrnaments(items: OrnamentLayoutItem[]): OrnamentLayoutResult {
   const unique = uniqueBySlot(items);
+  const positions = new Map<number, OrnamentSpot>();
+  if (unique.length === 0) return { scale: 1, positions };
+  const obstacles = getStageObstacles();
+  const maxSlot = unique.reduce((max, item) => Math.max(max, item.slot), -1);
+
+  // 第一轮：互不遮挡 + 给下一枚大号挂饰留好位置（提前规划）
+  for (const attempt of ATTEMPTS) {
+    const placement = ornamentsPlacement(unique, attempt.scale, attempt.tolerance);
+    if (!placement) continue;
+    const placed = Array.from(placement.values());
+    if (!hasRoomForNext(placed, maxSlot, attempt.scale, attempt.tolerance, obstacles)) continue;
+    return toLayoutResult(placement, attempt.scale);
+  }
+  // 第二轮：实在挤不下时，至少保证当前每一枚都排得开、看得见
   for (const attempt of ATTEMPTS) {
     const placement = ornamentsPlacement(unique, attempt.scale, attempt.tolerance);
     if (placement) return toLayoutResult(placement, attempt.scale);
   }
   // 理论上不会走到这里（最后一个尝试容许任何重叠）；万一发生就按各自的悬挂点摆放
-  const positions = new Map<number, OrnamentSpot>();
   for (const item of unique) {
     const pos = getSlotPosition(item.slot);
     positions.set(item.slot, { x: pos.x, y: pos.y });
   }
-  return { scale: 0.6, positions };
+  return { scale: 0.5, positions };
 }
 
 export interface OrnamentFreeSpot {
@@ -328,8 +365,9 @@ export interface OrnamentFreeSpot {
 }
 
 /**
- * 新增挂饰时展示的候选空位：沿用真实排布逻辑，按顺序模拟「再挂一枚」，
- * 返回的序号都能落在对应的位置上，选了哪个都不会和已挂的挂饰挤在一起。
+ * 新增挂饰时的候选空位。返回的每个序号都能在真实排布里落在展示的那个位置：
+ * 对同一个方案（缩放 / 容差）逐个试挂，取「挂上之后仍然给下一枚大号挂饰留了位置」的点，
+ * 因此选了任意一个光点，加入后全场依旧互不遮挡，也不会把已有挂饰挤走。
  */
 export function getFreeSpotPreviews(
   items: OrnamentLayoutItem[],
@@ -340,28 +378,40 @@ export function getFreeSpotPreviews(
   if (limit <= 0) return [];
   const maxSlot = unique.reduce((max, item) => Math.max(max, item.slot), -1);
   const obstacles = getStageObstacles();
-  for (const attempt of ATTEMPTS) {
-    const base = ornamentsPlacement(unique, attempt.scale, attempt.tolerance);
-    if (!base) continue;
-    const placed: PlacedSpot[] = Array.from(base.values());
-    const spots: OrnamentFreeSpot[] = [];
-    for (let k = 1; k <= limit; k += 1) {
-      const slot = maxSlot + k;
-      const pos = getSlotPosition(slot);
-      const nominal = { x: (pos.x / 100) * TREE_W, y: (pos.y / 100) * TREE_H };
-      const spot = findSpot(
-        nominal,
-        newLarge ? LARGE_BOX : SMALL_BOX,
-        attempt.scale,
-        attempt.tolerance,
-        placed,
-        obstacles,
-      );
-      if (!spot) break;
-      placed.push(spot);
-      spots.push({ slot, x: (spot.x / TREE_W) * 100, y: (spot.y / TREE_H) * 100 });
+  const box = newLarge ? LARGE_BOX : SMALL_BOX;
+
+  // 先找同时满足「挂得下 + 还能再挂一枚」的方案；都没有时退一步只看「挂得下」
+  for (const requireReserve of [true, false]) {
+    for (const attempt of ATTEMPTS) {
+      const base = ornamentsPlacement(unique, attempt.scale, attempt.tolerance);
+      if (!base) continue;
+      const basePlaced = Array.from(base.values());
+      const spots: OrnamentFreeSpot[] = [];
+      const taken: { x: number; y: number }[] = [];
+      for (let k = 1; k <= limit * 3 && spots.length < limit; k += 1) {
+        const slot = maxSlot + k;
+        const spot = findSpot(
+          nominalOf(slot),
+          box,
+          attempt.scale,
+          attempt.tolerance,
+          basePlaced,
+          obstacles,
+        );
+        if (!spot) continue;
+        if (
+          requireReserve &&
+          !hasRoomForNext([...basePlaced, spot], slot, attempt.scale, attempt.tolerance, obstacles)
+        ) {
+          continue;
+        }
+        // 光点之间别挤在一起
+        if (taken.some((t) => Math.hypot(t.x - spot.x, t.y - spot.y) < 26)) continue;
+        taken.push({ x: spot.x, y: spot.y });
+        spots.push({ slot, x: (spot.x / TREE_W) * 100, y: (spot.y / TREE_H) * 100 });
+      }
+      if (spots.length > 0) return spots;
     }
-    if (spots.length > 0) return spots;
   }
   return [];
 }
