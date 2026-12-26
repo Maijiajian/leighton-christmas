@@ -92,6 +92,7 @@
 ├─ public/
 │  ├─ hand-tree.webp                 # 处理后的手绘圣诞树（透明背景 WebP，960×1200，约 80KB）
 │  ├─ nailong.webp                   # 访问密码门吉祥物贴图（透明背景 WebP，359×560，约 23KB）
+│  ├─ fonts/great-vibes-latin.woff2   # 「Merry Christmas」手写体标题字体（OFL 授权，latin 子集，约 42KB，自托管不依赖系统字体）
 │  ├─ og-cover.png                  # 社交分享封面（1200×630）
 │  ├─ apple-touch-icon.png          # iOS 桌面图标（180×180）
 │  ├─ favicon.svg

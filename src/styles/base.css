@@ -2,6 +2,16 @@
    Base · 设计变量、重置、按钮、表单与通用动效
    ========================================================================== */
 
+/* 手写体标题自带字体（OFL 授权，仅 latin 子集，42 KB）：不依赖系统字体，
+   手机 / 微信里也不会退化成难看的默认 cursive */
+@font-face {
+  font-family: 'Great Vibes';
+  src: url('/fonts/great-vibes-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg-deep: #040a13;
   --bg-mid: #071527;
@@ -25,7 +35,8 @@
   --serif-zh: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', serif;
   --sans-zh: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI',
     'Helvetica Neue', Arial, sans-serif;
-  --script: 'Snell Roundhand', 'Segoe Script', 'Apple Chancery', 'Brush Script MT', cursive;
+  --script: 'Great Vibes', 'Snell Roundhand', 'Segoe Script', 'Apple Chancery', 'Brush Script MT',
+    cursive;
   --shadow-soft: 0 22px 60px rgba(0, 0, 0, 0.5);
   --ease-soft: cubic-bezier(0.22, 0.8, 0.28, 1);
 }
