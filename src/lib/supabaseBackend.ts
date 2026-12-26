@@ -513,7 +513,7 @@ export function createSupabaseBackend(): SiteBackend {
       if (error) {
         if (/reply|replied_at|lookup_code|schema cache/i.test(error.message ?? '')) {
           throw new AppError(
-            '数据库还没有「主人回信」字段，请在 Supabase SQL Editor 重新执行最新的 supabase/schema.sql。',
+            '数据库还没有「植树人回信」字段，请在 Supabase SQL Editor 重新执行最新的 supabase/schema.sql。',
           );
         }
         raise(error, '更新信件失败');

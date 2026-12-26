@@ -13,10 +13,10 @@ export function describeMusic(url: string): string {
   try {
     const u = new URL(url, window.location.href);
     const name = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() ?? '');
-    if (!name) return '来自主人的歌单';
-    return `来自主人的歌单 · ${name.replace(/\.[a-z0-9]+$/i, '')}`;
+    if (!name) return '来自植树人的歌单';
+    return `来自植树人的歌单 · ${name.replace(/\.[a-z0-9]+$/i, '')}`;
   } catch {
-    return '来自主人的歌单';
+    return '来自植树人的歌单';
   }
 }
 

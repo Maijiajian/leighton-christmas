@@ -35,7 +35,7 @@ export function OrnamentDetailModal({ ornament, onClose, onAddAnother }: Ornamen
           <div className="detail-secret">
             <p className="detail-secret-title">这枚金色挂饰里，藏着一句话</p>
             <p className="detail-secret-text">
-              它被悄悄挂上枝头，只有圣诞树和网站主人知道里面的内容。愿这份心意被温柔收藏。
+              它被悄悄挂上枝头，只有圣诞树和植树人知道里面的内容。愿这份心意被温柔收藏。
             </p>
           </div>
         ) : (

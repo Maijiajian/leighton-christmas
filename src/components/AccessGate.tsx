@@ -51,7 +51,7 @@ export function AccessGate({ settings, onVerified }: AccessGateProps) {
         <p className="gate-eyebrow">PRIVATE WINTER GARDEN</p>
         <h1 className="gate-title">恭喜你发现了这一棵圣诞树</h1>
         <p className="gate-text">
-          {settings.site_name_zh || 'Leighton'} 已经挂上了灯，请输入主人设置的访问密码，轻轻推开这扇门。
+          {settings.site_name_zh || 'Leighton'} 已经挂上了灯，请输入植树人设置的访问密码，轻轻推开这扇门。
         </p>
         <form className="gate-form" onSubmit={onSubmit}>
           <label className="gate-label" htmlFor="gate-password">

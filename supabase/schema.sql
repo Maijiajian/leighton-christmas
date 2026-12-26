@@ -11,7 +11,7 @@
 --   * private_messages 表不开放任何匿名读策略，只有 profiles.role = 'admin'
 --     的管理员（authenticated）可以读取、更新、删除；访客寄信后拿到随机
 --     回信查询码（lookup_code），只能凭它调用 get_letter_reply() 读到
---     自己那一封的标题 / 正文 / 主人回信，无法列出或读取其他信件。
+--     自己那一封的标题 / 正文 / 植树人回信，无法列出或读取其他信件。
 --   * 匿名访客的所有写入都经过 SECURITY DEFINER RPC 函数校验，无法伪造隐藏字段。
 --   * 前台只使用 Supabase anon key；service_role key 绝不能写进前端。
 -- ============================================================================
@@ -74,7 +74,7 @@ create table if not exists public.messages (
 create index if not exists messages_created_idx on public.messages (created_at desc);
 
 -- ---------- private_messages：私人信箱（仅管理员可读） ----------
--- 主人可以在后台给每封信写一封回信；访客凭寄信时拿到的「回信查询码」(
+-- 植树人可以在后台给每封信写一封回信；访客凭寄信时拿到的「回信查询码」(
 -- lookup_code) 通过 get_letter_reply() 只读取自己那一封的回信。
 create table if not exists public.private_messages (
   id uuid primary key default gen_random_uuid(),
@@ -88,7 +88,7 @@ create table if not exists public.private_messages (
   created_at timestamptz not null default now()
 );
 
--- 兼容旧库：主人回信内容 / 回信时间 / 回信查询码
+-- 兼容旧库：植树人回信内容 / 回信时间 / 回信查询码
 alter table public.private_messages
   add column if not exists reply text check (reply is null or char_length(reply) <= 800);
 alter table public.private_messages add column if not exists replied_at timestamptz;
@@ -517,7 +517,7 @@ end;
 $$;
 
 -- ---------- 寄信（仅支持私密 / 匿名，写入 private_messages；公开留言已禁用） ----------
--- 返回 { id, lookup_code }：访客保存 lookup_code，主人回信后可凭它查询回信。
+-- 返回 { id, lookup_code }：访客保存 lookup_code，植树人回信后可凭它查询回信。
 -- 返回值从旧版 uuid 变为 jsonb，需先 drop 再创建。
 drop function if exists public.send_letter(text, text, text, text, text, text);
 
@@ -590,7 +590,7 @@ begin
 end;
 $$;
 
--- ---------- 查询主人回信（凭回信查询码，只能读到自己那一封的标题 / 正文 / 回信） ----------
+-- ---------- 查询植树人回信（凭回信查询码，只能读到自己那一封的标题 / 正文 / 回信） ----------
 create or replace function public.get_letter_reply(p_code text)
 returns jsonb
 language plpgsql

@@ -264,11 +264,11 @@ export function MailboxModal({
     }
   };
 
-  const modalTitle = sent ? '信件已寄出' : view === 'check' ? '查看主人回信' : '给树的主人写一封信';
+  const modalTitle = sent ? '信件已寄出' : view === 'check' ? '查看植树人回信' : '给植树人写一封信';
   const modalSubtitle = sent
     ? undefined
     : view === 'check'
-      ? '输入寄信时拿到的查询码，读一读主人写给你的回信'
+      ? '输入寄信时拿到的查询码，读一读植树人写给你的回信'
       : '有些话，只想悄悄说给一个人听';
 
   const modeTabs = (
@@ -294,7 +294,7 @@ export function MailboxModal({
         }}
       >
         <MailOpenIcon size={15} />
-        查看主人回信
+        查看植树人回信
       </button>
     </div>
   );
@@ -356,7 +356,7 @@ export function MailboxModal({
           <h3>信件已经寄出</h3>
           <p className="letter-sent-quote">「你的信件已经寄出，愿这份心意被温柔收藏。」</p>
           <p className="letter-sent-sub">
-            这封信只有网站主人能读到，其他访客无法查看。主人写下回信后，你可以凭查询码回来读信。
+            这封信只有植树人能读到，其他访客无法查看。植树人写下回信后，你可以凭查询码回来读信。
           </p>
           {lookupCode ? (
             <div className="letter-sent-code">
@@ -366,7 +366,7 @@ export function MailboxModal({
                 {codeCopied ? <CheckIcon size={13} /> : null}
                 {codeCopied ? '已复制' : '复制查询码'}
               </button>
-              <p>请顺手保存这个查询码。之后打开「私人信箱 → 查看主人回信」输入它，就能读到主人的回信。</p>
+              <p>请顺手保存这个查询码。之后打开「私人信箱 → 查看植树人回信」输入它，就能读到植树人的回信。</p>
             </div>
           ) : null}
           <div className="letter-sent-actions">
@@ -458,7 +458,7 @@ export function MailboxModal({
                       <div className="letter-check-reply">
                         <span className="letter-check-reply-label">
                           <ReplyIcon size={13} />
-                          主人的回信
+                          植树人的回信
                           {checkResult.replied_at
                             ? ` · ${formatFriendlyDate(checkResult.replied_at)}`
                             : ''}
@@ -467,7 +467,7 @@ export function MailboxModal({
                       </div>
                     ) : (
                       <div className="letter-check-waiting">
-                        <p>主人还没有回信。</p>
+                        <p>植树人还没有回信。</p>
                         <small>回信寄出后，再输入这个查询码就能读到啦。</small>
                       </div>
                     )}
@@ -492,8 +492,8 @@ export function MailboxModal({
               <span className="vis-icon">
                 <LockIcon size={18} />
               </span>
-              <strong>仅主人可见</strong>
-              <small>只有网站主人能在后台读到</small>
+              <strong>仅植树人可见</strong>
+              <small>只有植树人能在后台读到</small>
             </button>
             <button
               type="button"
@@ -505,7 +505,7 @@ export function MailboxModal({
                 <EyeOffIcon size={18} />
               </span>
               <strong>匿名私信</strong>
-              <small>不显示昵称与联系方式，仅主人可见</small>
+              <small>不显示昵称与联系方式，仅植树人可见</small>
             </button>
           </div>
 
@@ -531,7 +531,7 @@ export function MailboxModal({
                 disabled={anonymous}
                 maxLength={80}
                 onChange={(e) => setContact(e.target.value)}
-                placeholder="邮箱 / 微信，方便主人回信"
+                placeholder="邮箱 / 微信，方便植树人回信"
               />
             </label>
           </div>
@@ -600,7 +600,7 @@ export function MailboxModal({
 
           <p className="form-note">
             <LockIcon size={13} />
-            这封信会保存在仅主人可见的私人信箱中，其他访客无法通过网页或接口读取。
+            这封信会保存在仅植树人可见的私人信箱中，其他访客无法通过网页或接口读取。
           </p>
 
           {error ? <p className="form-error">{error}</p> : null}

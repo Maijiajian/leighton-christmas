@@ -141,7 +141,7 @@ export function MusicControl({ musicUrl }: MusicControlProps) {
           </label>
           {error ? <p className="music-error">{error}</p> : null}
           <p className="music-hint">
-            {musicUrl ? '音乐来自主人在后台设置的链接' : '内置八音盒旋律，无需加载音频文件'}
+            {musicUrl ? '音乐来自植树人在后台设置的链接' : '内置八音盒旋律，无需加载音频文件'}
           </p>
         </div>
       ) : null}

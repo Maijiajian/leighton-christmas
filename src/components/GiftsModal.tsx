@@ -43,7 +43,7 @@ export function GiftsModal({ gifts, focusGiftId = null, onClose }: GiftsModalPro
         selected
           ? locked
             ? '这份礼物还在等待它的时刻'
-            : selected.description || '一份来自主人的圣诞心意'
+            : selected.description || '一份来自植树人的圣诞心意'
           : '点击礼物盒，拆开一份藏在树下的惊喜'
       }
       size="md"
@@ -96,7 +96,7 @@ export function GiftsModal({ gifts, focusGiftId = null, onClose }: GiftsModalPro
                     {selected.content ? <figcaption>{selected.content}</figcaption> : null}
                   </figure>
                 ) : (
-                  <p className="form-note">主人还没有为这份礼物上传图片。</p>
+                  <p className="form-note">植树人还没有为这份礼物上传图片。</p>
                 )
               ) : null}
 
@@ -104,7 +104,7 @@ export function GiftsModal({ gifts, focusGiftId = null, onClose }: GiftsModalPro
                 <div className="gift-music">
                   <div className="gift-music-head">
                     <MusicNoteIcon size={20} />
-                    <span>点开播放，听听主人为你准备的旋律</span>
+                    <span>点开播放，听听植树人为你准备的旋律</span>
                   </div>
                   {selected.link_url || selected.content ? (
                     <audio controls preload="none" src={selected.link_url || selected.content} />
@@ -127,7 +127,7 @@ export function GiftsModal({ gifts, focusGiftId = null, onClose }: GiftsModalPro
                       <ChevronRightIcon size={15} />
                     </a>
                   ) : (
-                    <p className="form-note">主人还没有填写链接地址。</p>
+                    <p className="form-note">植树人还没有填写链接地址。</p>
                   )}
                 </div>
               ) : null}
@@ -163,7 +163,7 @@ export function GiftsModal({ gifts, focusGiftId = null, onClose }: GiftsModalPro
             <GiftIcon size={30} />
           </div>
           <h3>树底还没有礼物盒</h3>
-          <p>主人正在准备惊喜，先去看看圣诞树吧。</p>
+          <p>植树人正在准备惊喜，先去看看圣诞树吧。</p>
           <button type="button" className="btn-gold small" onClick={onClose}>
             回到圣诞树
           </button>

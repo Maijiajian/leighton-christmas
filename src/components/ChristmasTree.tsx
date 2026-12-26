@@ -229,10 +229,10 @@ export function ChristmasTree({
           className="mailbox-btn"
           style={{ left: `${MAILBOX_POSITION.x}%`, top: `${MAILBOX_POSITION.y}%` }}
           onClick={onMailboxClick}
-          aria-label="打开红色信箱，给主人写一封信"
+          aria-label="打开红色信箱，给植树人写一封信"
         >
           <MailboxArt />
-          <span className="base-tooltip">写一封信给主人</span>
+          <span className="base-tooltip">写一封信给植树人</span>
         </button>
 
         {gifts.length > 4 ? (

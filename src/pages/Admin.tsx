@@ -117,7 +117,7 @@ export function Admin() {
           <p className="admin-login-eyebrow">ADMIN CONSOLE</p>
           <h1>管理员后台</h1>
           <p className="admin-login-desc">
-            只有网站主人可以进入后台，查看私人信件、审核挂饰与照片、管理礼物盒、修改网站设置。
+            只有植树人可以进入后台，查看私人信件、审核挂饰与照片、管理礼物盒、修改网站设置。
           </p>
 
           <form className="admin-login-form" onSubmit={submitLogin}>

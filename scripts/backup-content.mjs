@@ -8,7 +8,7 @@
  *   - 树底礼物盒（get_public_gifts；未解锁的礼物只保存脱敏信息）
  *   - 公开网站设置（site_settings 中 is_public = true 的条目）
  *
- * 不备份：私人信件、私信图片、访问明细等仅主人可见的数据。
+ * 不备份：私人信件、私信图片、访问明细等仅植树人可见的数据。
  *
  * 用法：npm run backup:content
  * 配置：读取 .env.local（或 .env）里的 VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY，

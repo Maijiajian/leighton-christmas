@@ -448,7 +448,7 @@ export function Home() {
           </span>
           <span className="action-text">
             <strong>私人信箱</strong>
-            <small>只说给主人听</small>
+            <small>只说给植树人听</small>
           </span>
         </button>
       </aside>

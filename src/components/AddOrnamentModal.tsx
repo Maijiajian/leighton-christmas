@@ -286,7 +286,7 @@ export function AddOrnamentModal({
           ? '上传一张照片，做成有木夹和白色相框的拍立得挂饰'
           : '画一个只属于你的挂饰，自动保存为透明背景 PNG'
         : step === 3
-          ? '留下昵称与祝福，选择公开或只告诉主人'
+          ? '留下昵称与祝福，选择公开或只告诉植树人'
           : '点击金色光点，把挂饰系在喜欢的枝头';
 
   if (createdId) {
@@ -299,7 +299,7 @@ export function AddOrnamentModal({
           <h2>{visibility === 'private' ? '一份秘密心愿已经挂上树梢' : '挂饰已经点亮'}</h2>
           <p>
             {visibility === 'private'
-              ? '树上会多出一枚神秘的金色挂饰，祝福内容只有网站主人能看到。'
+              ? '树上会多出一枚神秘的金色挂饰，祝福内容只有植树人能看到。'
               : '你的心意已经挂在圣诞树上，愿它被每一个路过的人温柔看见。'}
           </p>
           <div className="success-preview" aria-hidden="true">
@@ -529,7 +529,7 @@ export function AddOrnamentModal({
                         <LockIcon size={18} />
                       </span>
                       <strong>私密心愿</strong>
-                      <small>树上只显示一枚神秘金色挂饰，内容只有网站主人能看到</small>
+                      <small>树上只显示一枚神秘金色挂饰，内容只有植树人能看到</small>
                     </button>
                   </div>
                 </div>
@@ -542,7 +542,7 @@ export function AddOrnamentModal({
               <SlotPicker occupied={occupied} selected={selectedSlot} onSelect={setSelectedSlot} />
               <p className="slot-summary">
                 将以「{nickname.trim() || '朋友'}」的名字，把这枚{typeLabel}挂上枝头
-                {visibility === 'private' ? '（内容仅主人可见）' : ''} · 空位会不断延伸，再多挂饰也放得下。
+                {visibility === 'private' ? '（内容仅植树人可见）' : ''} · 空位会不断延伸，再多挂饰也放得下。
               </p>
             </div>
           ) : null}

@@ -226,7 +226,7 @@ export function AdminLetters({ dataVersion, onChanged }: AdminLettersProps) {
       <div className="admin-privacy-banner">
         <MailOpenIcon size={18} />
         <p>
-          这里是只属于主人的私人信箱。信件通过数据库行级安全策略（RLS）保护，普通访客无法通过网页或接口读取。写下回信后，朋友可以凭寄信时拿到的查询码在信箱里读到你的回信。
+          这里是只属于植树人的私人信箱。信件通过数据库行级安全策略（RLS）保护，普通访客无法通过网页或接口读取。写下回信后，朋友可以凭寄信时拿到的查询码在信箱里读到你的回信。
         </p>
       </div>
 
@@ -284,7 +284,7 @@ export function AdminLetters({ dataVersion, onChanged }: AdminLettersProps) {
                       {letter.visibility === 'anonymous' ? (
                         <span className="badge badge-muted">匿名私信</span>
                       ) : (
-                        <span className="badge badge-gold">仅主人可见</span>
+                        <span className="badge badge-gold">仅植树人可见</span>
                       )}
                     </strong>
                     <small>{letter.contact ? `联系方式：${letter.contact}` : '未留下联系方式'}</small>
@@ -310,7 +310,7 @@ export function AdminLetters({ dataVersion, onChanged }: AdminLettersProps) {
                 <div className="admin-reply-editor">
                   <label className="admin-reply-label" htmlFor={`reply-${letter.id}`}>
                     <ReplyIcon size={13} />
-                    写下主人的回信
+                    写下植树人的回信
                   </label>
                   <textarea
                     id={`reply-${letter.id}`}
@@ -350,7 +350,7 @@ export function AdminLetters({ dataVersion, onChanged }: AdminLettersProps) {
                 <div className="admin-reply-existing">
                   <span className="admin-reply-label">
                     <ReplyIcon size={12} />
-                    主人的回信
+                    植树人的回信
                     {letter.replied_at ? ` · ${formatFriendlyDate(letter.replied_at)}` : ''}
                   </span>
                   <p>{letter.reply}</p>

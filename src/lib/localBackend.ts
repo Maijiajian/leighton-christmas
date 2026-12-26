@@ -388,7 +388,7 @@ export function createLocalBackend(): SiteBackend {
       const content = input.content.trim();
       if (title.length < 1 || title.length > 80) throw new AppError('信件标题需要 1~80 个字。');
       if ((input.visibility as string) === 'public') {
-        throw new AppError('公开留言已关闭，请选择「仅主人可见」或「匿名私信」。');
+        throw new AppError('公开留言已关闭，请选择「仅植树人可见」或「匿名私信」。');
       }
       if (content.length < 1 || content.length > 1200) {
         throw new AppError('信件正文需要 1~1200 个字。');
