@@ -49,7 +49,7 @@
 | 树底礼物盒 | 4 份默认礼物可自由编辑；支持文字、公开信、图片、音乐、惊喜网页链接；支持定时解锁与倒计时；点击拆开 |
 | 点亮圣诞树 | 真实统计来自数据库：已点亮灯光（树上未隐藏的挂饰数，包括私密秘密挂饰）、公开挂饰数、礼物盒数、公开照片数；灯串会随着挂饰增加而亮起更多心愿灯 |
 | 背景音乐 | 默认使用 Web Audio 实时合成的八音盒旋律，无需外部音频文件；管理员可在后台填写 `music_url` 使用自己的音乐外链；提供播放 / 暂停、音量调节、音乐开关；一进入网站就自动尝试播放（浏览器拦截自动播放时，会在第一次点击 / 按键 / 触摸时开始播放；手动暂停后会记住静音，不会再次自动播放） |
-| 访问密码（可选） | 管理员后台可开启；密码只以 BCrypt 哈希保存在 `site_secrets`，访客端通过数据库 RPC `verify_site_password` 在服务端校验，不暴露在前端代码里；密码页标题为「恭喜你发现了这一棵圣诞树」 |
+| 访问密码（可选） | 管理员后台可开启；密码只以 BCrypt 哈希保存在 `site_secrets`，访客端通过数据库 RPC `verify_site_password` 在服务端校验，不暴露在前端代码里；密码页标题为「恭喜你发现了这一棵圣诞树」。卡片右上角站着吉祥物小奶龙（`public/nailong.png`，透明背景），平时轻轻晃动摇摆，开始输入密码时会探头偷看 |
 | 移动端优化 | 390px 宽度下无横向滚动；底部 5 个触控按钮「挂饰 / 照片 / 手绘 / 礼物 / 信箱」；树自适应屏幕；弹窗适配手机 |
 | 动态细节 | 环境光点缓缓上浮、`Merry Christmas` 呼吸微光、统计数字变化时弹跳、按钮悬停/按下有回弹与光泽扫过、点击按钮喷出一小簇星光（`src/lib/fx.ts`）；全部尊重系统「减少动态效果」设置 |
 
@@ -89,12 +89,14 @@
 │  └─ schema.sql                    # 完整建库脚本：表、索引、RLS、视图、RPC、Storage、Realtime、种子数据
 ├─ public/
 │  ├─ hand-tree.png                 # 处理后的手绘圣诞树（透明背景，960×1200）
+│  ├─ nailong.png                   # 访问密码门吉祥物贴图（透明背景，359×560）
 │  ├─ og-cover.png                  # 社交分享封面（1200×630）
 │  ├─ apple-touch-icon.png          # iOS 桌面图标（180×180）
 │  ├─ favicon.svg
 │  └─ robots.txt
 ├─ scripts/
 │  ├─ process_tree_image.py         # 从「圣诞树图片.jpg」生成 public/hand-tree.png
+│  ├─ process_mascot_image.py       # 从 scripts/nailong-source.jpg 抠出透明底吉祥物 public/nailong.png
 │  ├─ generate_social_assets.py     # 生成 og-cover.png 与 apple-touch-icon.png
 │  └─ backup-content.mjs            # 备份公开用户内容与图片到 backup/（npm run backup:content）
 ├─ backup/                          # 公开用户内容快照（content.json + media/ 图片，随仓库同步到 GitHub）
@@ -183,6 +185,7 @@ npm run dev
 | `npm run preview` | 本地预览生产构建结果 |
 | `npm run backup:content` | 把公开用户内容（公开挂饰与祝福、拍立得照片、手绘、礼物盒、网站设置）及图片备份到 `backup/`，用于同步到 GitHub 长期保存 |
 | `python scripts/process_tree_image.py` | 由 `圣诞树图片.jpg` 重新生成 `public/hand-tree.png` |
+| `python scripts/process_mascot_image.py` | 由 `scripts/nailong-source.jpg` 重新抠出密码门吉祥物 `public/nailong.png` |
 | `python scripts/generate_social_assets.py` | 重新生成 `public/og-cover.png` 与 `public/apple-touch-icon.png` |
 
 > 提示：Windows PowerShell 5.1 不支持 `python - <<'PY'` 这种 heredoc 写法，请把代码写成 `.py` 文件再运行。

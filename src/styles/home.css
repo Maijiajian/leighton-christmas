@@ -1617,6 +1617,7 @@
 }
 
 .gate-card {
+  position: relative;
   width: min(480px, 100%);
   padding: 38px 34px 32px;
   border-radius: 28px;
@@ -1629,6 +1630,51 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
   text-align: center;
   animation: cardIn 0.6s var(--ease-soft) both;
+}
+
+/* 趴在门框右上角探头的小奶龙 */
+.gate-mascot {
+  position: absolute;
+  top: -76px;
+  right: 8px;
+  width: clamp(70px, 16vw, 98px);
+  pointer-events: none;
+  transform-origin: 50% 96%;
+  filter: drop-shadow(0 16px 22px rgba(3, 10, 20, 0.5)) drop-shadow(0 0 20px rgba(244, 200, 106, 0.22));
+  animation: mascotPeek 5.4s ease-in-out infinite;
+}
+
+.gate-mascot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 开始输密码时它会支棱起来偷看 */
+.gate-card:focus-within .gate-mascot {
+  animation: mascotListen 1.8s ease-in-out infinite;
+}
+
+@keyframes mascotPeek {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+
+@keyframes mascotListen {
+  0%,
+  100% {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
 }
 
 .gate-emblem {
@@ -2426,6 +2472,12 @@
 
   .gate-card {
     padding: 30px 22px 26px;
+  }
+
+  .gate-mascot {
+    top: -56px;
+    right: -2px;
+    width: 76px;
   }
 
   .gate-input-row {
