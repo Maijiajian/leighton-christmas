@@ -4,7 +4,7 @@
 >
 > 一个可以真正上线、分享给朋友使用的个人圣诞树网站：夜空、手绘圣诞树、暖灯、飘雪、拍立得照片、在线手绘挂饰、私人信箱、树底礼物盒与管理员后台。
 
-项目已经完成全部前后端源代码与数据库脚本，部署后即可通过独立网址访问（例如 `https://leighton-christmas.vercel.app`）。朋友无需注册或安装任何软件，打开链接就能挂挂饰、挂照片、写手绘、拆礼物、给植树人写信。
+项目已经完成全部前后端源代码与数据库脚本，部署后即可通过独立网址访问（当前线上站点：`https://maijiajian.github.io/`，见 6.2 GitHub Pages 部署）。朋友无需注册或安装任何软件，打开链接就能挂挂饰、挂照片、写手绘、拆礼物、给植树人写信。
 
 ---
 
@@ -21,6 +21,8 @@
   - [4. 配置环境变量](#4-配置环境变量)
   - [5. 创建管理员账号](#5-创建管理员账号)
   - [6. 部署到 Vercel](#6-部署到-vercel)
+  - [6.1 备选：使用 Netlify 免费部署](#61-备选使用-netlify-免费部署)
+  - [6.2 备选：使用 GitHub Pages 免费部署（当前线上采用）](#62-备选使用-github-pages-免费部署当前线上采用)
   - [7. 绑定自定义域名](#7-绑定自定义域名)
   - [8. 微信 / QQ 分享配置](#8-微信--qq-分享配置)
   - [9. 网站更新与维护](#9-网站更新与维护)
@@ -360,9 +362,9 @@ where id = (select id from auth.users where email = 'your-email@example.com');
 
 > `vercel.json` 已经配置了 `/admin` 与 `/admin/*` 到 `/index.html` 的重写规则，因此在 `/admin` 页面直接刷新或收藏也不会有 404。
 
-### 6.1 备选：使用 Netlify 免费部署（当前线上采用）
+### 6.1 备选：使用 Netlify 免费部署
 
-如果在 Vercel 遇到 +86 手机验证收不到短信等问题，可以改用同样免费的 Netlify。本项目已内置 `netlify.toml`（构建命令 `npm run build`、发布目录 `dist`、`/admin` 路由重写），当前线上网址为 `https://leightons.netlify.app`（更短好记；原 `leighton-christmas.netlify.app` 已改为该地址）。
+如果在 Vercel 遇到 +86 手机验证收不到短信等问题，可以改用同样免费的 Netlify。本项目已内置 `netlify.toml`（构建命令 `npm run build`、发布目录 `dist`、`/admin` 路由重写），旧线上网址为 `https://leightons.netlify.app`（免费版每月 300 积分，积分用尽后会自动暂停部署，需等下个计费周期，详见 6.2 的 GitHub Pages 方案）。
 
 1. 打开 https://app.netlify.com/ ，选择 **Continue with GitHub** 登录（首次会自动创建账号）；
 2. 若仓库列表为空，先在 https://github.com/apps/netlify/installations/new 安装 Netlify GitHub App（Repository access 选择 **All repositories** 或 **Only select repositories** 并勾选 `leighton-christmas`）；
@@ -376,11 +378,42 @@ where id = (select id from auth.users where email = 'your-email@example.com');
 
 > Netlify 免费版会在页面右下角显示一个小的「Powered by Netlify」徽标；本项目的移动端样式已为其预留底部空间，不会遮挡挂饰底栏、统计条和弹窗按钮。如需彻底去除该徽标，需要升级 Netlify 付费套餐或改用自定义域名方案。
 
+### 6.2 备选：使用 GitHub Pages 免费部署（当前线上采用）
+
+Vercel / Netlify 都需要手机短信验证或按额度计费，GitHub Pages 只用 GitHub 账号即可、完全免费不限流量，当前线上网址为 `https://maijiajian.github.io/`（站点发布在独立仓库 [Maijiajian/maijiajian.github.io](https://github.com/Maijiajian/maijiajian.github.io)，与源码仓库分开，因此历史里不会塞进构建产物）。
+
+1. 登录 GitHub，新建一个**公开**仓库，名字必须等于 `<你的 GitHub 用户名>.github.io`（例如 `Maijiajian/maijiajian.github.io`）；
+2. 在本地把环境变量写在 `.env.local`（`VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`），执行 `npm run build`；
+3. 执行 `powershell -File scripts/publish-pages.ps1`：脚本会把 `dist/` 复制到临时目录、生成 `.nojekyll` 并把 `index.html` 另存为 `404.html`，再强推到这个仓库的 `main` 分支；
+4. 仓库 **Settings → Pages → Build and deployment** 里确认 Source 为 **Deploy from a branch**、Branch 为 `main` + `/ (root)`；保存后 1~3 分钟即可访问 `https://<用户名>.github.io/`；
+5. 以后修改代码只要重新 `npm run build` + 再跑一次上面的脚本即可更新。
+
+说明：
+
+- GitHub Pages 是纯静态托管，不能自定义 HTTP 响应头，所以 `index.html` 里内置了同名 CSP 的 `<meta http-equiv="Content-Security-Policy">` 兜底（`frame-ancestors` 只能走响应头，meta 里不支持）；`netlify.toml` / `vercel.json` 的响应头仍然在对应平台生效。
+- 没有重写规则，`/admin` 直接刷新时会返回 `404.html`（内容就是 `index.html`），前端路由会正常渲染管理后台，浏览器地址仍是 `/admin`。
+- 免费账户要求仓库公开、单仓库体积 < 1GB、每月构建/流量有软上限（个人站点远远用不到）。
+- 页面右下角没有托管商徽标，比 Netlify 免费版更干净。
+
 ---
 
 ### 7. 绑定自定义域名
 
 如果你已经购买了域名（例如 `example.com`）：
+
+#### 7.1 GitHub Pages（当前线上站点）
+
+1. 去域名注册商完成**实名认证**（阿里云 / 腾讯云 .com 都需要，未实名会被 Serverhold 无法解析）；指向 GitHub Pages 不需要 ICP 备案。
+2. 打开 https://github.com/Maijiajian/maijiajian.github.io/settings/pages ，在 **Custom domain** 里填你的域名（推荐填根域名 `example.com`）并 **Save**；这会自动在仓库里生成一个内容为该域名的 `CNAME` 文件（也可以自己在发布仓库根目录加 `CNAME`）。
+3. 到域名注册商处添加解析记录：
+   - 根域名 `@`：添加 **4 条 A 记录** → `185.199.108.153`、`185.199.109.153`、`185.199.110.153`、`185.199.111.153`
+   - `www`：添加 **CNAME 记录** → `maijiajian.github.io`
+4. 等待解析生效（通常 10 分钟~2 小时），回到 Pages 设置页等 DNS check 通过后勾选 **Enforce HTTPS**。
+5. 因为仓库是 `Maijiajian/maijiajian.github.io`，绑定自定义域名后 `https://maijiajian.github.io/` 会自动跳转到你的新域名。
+6. 换域名后记得回到 Supabase → Authentication → URL Configuration 更新 **Site URL** 与 Redirect URLs，并把 `index.html` 里的 `og:image` 改成 `https://你的域名/og-cover.png`。
+7. 以后若想搬到国内托管（需要备案）或 Vercel/Netlify，只要把 DNS 记录改到新的托管商即可，域名本身不受影响。
+
+#### 7.2 Vercel
 
 1. Vercel 项目 → **Settings → Domains** → 输入域名 → **Add**（建议同时添加 `example.com` 和 `www.example.com`，另一个会自动重定向到主域名）。
 2. 按 Vercel 页面提示到你的域名注册商（阿里云、腾讯云、Cloudflare、Namecheap 等）配置 DNS：
