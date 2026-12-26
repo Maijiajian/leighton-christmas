@@ -50,6 +50,7 @@
 | 背景音乐 | 默认使用 Web Audio 实时合成的八音盒旋律，无需外部音频文件；管理员可在后台填写 `music_url` 使用自己的音乐外链；提供播放 / 暂停、音量调节、音乐开关；不会自动播放，避免微信等浏览器限制 |
 | 访问密码（可选） | 管理员后台可开启；密码只以 BCrypt 哈希保存在 `site_secrets`，访客端通过数据库 RPC `verify_site_password` 在服务端校验，不暴露在前端代码里；密码页标题为「恭喜你发现了这一棵圣诞树」 |
 | 移动端优化 | 390px 宽度下无横向滚动；底部 5 个触控按钮「挂饰 / 照片 / 手绘 / 礼物 / 信箱」；树自适应屏幕；弹窗适配手机 |
+| 动态细节 | 环境光点缓缓上浮、`Merry Christmas` 呼吸微光、统计数字变化时弹跳、按钮悬停/按下有回弹与光泽扫过、点击按钮喷出一小簇星光（`src/lib/fx.ts`）；全部尊重系统「减少动态效果」设置 |
 
 > **关于公开留言墙**：按当前需求，**公开留言墙已全面关闭并从界面与数据读写中移除**。现在树上只展示公开挂饰与秘密挂饰；访客想对植树人说的话，全部通过「私人信箱」以「仅植树人可见」或「匿名私信」的方式发送。`supabase/schema.sql` 已移除匿名读取留言与点赞的策略、删除 `message_wall` 视图与点赞 RPC；`send_letter` 会拒绝公开类型；旧版 `messages`、`likes` 表仅保留用于兼容历史数据（后台界面已不再提供入口，如有旧数据可在 Supabase Table Editor 中查看），普通访客无法通过网页或接口读取。
 
@@ -133,6 +134,7 @@
 │  │  ├─ slots.ts                   # 悬挂位置：精选位置 + 无限生成 + 防重叠
 │  │  ├─ music.ts                   # Web Audio 八音盒 / 外链音乐引擎
 │  │  ├─ types.ts / utils.ts
+│  │  ├─ fx.ts                      # 按钮点击星光等小特效（尊重「减少动态效果」）
 │  └─ styles/
 │     ├─ base.css / home.css / modals.css / admin.css
 └─ README.md
@@ -485,6 +487,7 @@ git push
 | `site_settings` | 网站设置 | `key`, `value` (jsonb), `is_public` | 仅 `is_public = true` 的键可读；仅管理员可改 |
 | `site_secrets` | 访问密码哈希等 | `key`, `value` (BCrypt) | 无任何策略，只有 SECURITY DEFINER RPC 可访问 |
 | `visits` | 访问统计 | `visitor_id`, `path`, `referrer`, `created_at` | 仅管理员可读；写入只能经 `record_visit` RPC |
+| `api_rate_limits` | 公开接口限流计数 | `action`, `client_key`（来源 IP）, `window_start`, `hits` | 无任何策略、无表级权限，只有 SECURITY DEFINER 限流函数可访问 |
 | `messages`, `likes` | 旧版公开留言与点赞（已下线） | 旧数据 | 无匿名读写策略；仅管理员可查看历史数据 |
 
 ### 视图与 RPC
@@ -497,7 +500,17 @@ git push
 - `get_letter_reply(p_code)`：按回信查询码返回该封信的 `title`、`content`、`created_at`、`reply`、`replied_at`；不返回联系方式与图片路径，也无法列出其他信件。
 - `record_visit(...)`：记录访问路径、UA、来源；前端每个浏览器会话只记录一次。
 - `verify_site_password(...)` / `admin_set_site_password(...)`：访问密码的 BCrypt 校验与管理员设置。
+- `enforce_rate_limit(action, limit, window_seconds)`：内部限流函数（不对外暴露），被上面的公开 RPC 调用；按来源 IP 在时间窗口内计数，超限时抛出 `rate_limited`，前端提示「操作有点频繁啦，休息一小会儿再试试吧。」
 - 已删除：`toggle_message_like`（旧点赞 RPC）、`message_wall` 视图（旧公开留言视图）。
+
+### 安全加固
+
+- **接口限流**（`api_rate_limits` + `enforce_rate_limit`，按来源 IP）：猜访问密码 12 次 / 10 分钟；寄信 8 封 / 10 分钟；创建挂饰 20 个 / 10 分钟；查询回信 40 次 / 10 分钟；记录访问 240 次 / 10 分钟。
+- **图片地址限制**：`create_ornament` 只接受本网站 Supabase `public-media` 公开桶里的图片地址（`https://<项目>.supabase.co/storage/v1/object/public/public-media/...`），`media_path` 也只允许 `photos/`、`drawings/`、`gifts/` 下的文件名，防止挂上外链或追踪像素。
+- **链接校验**：礼物盒的惊喜网页链接、音乐链接只允许 `https://` / `http://`（工具栏与弹窗都做了校验），避免 `javascript:` 之类的危险协议。
+- **HTTP 安全响应头**（`netlify.toml` 与 `vercel.json`）：严格 CSP（只允许本站脚本、本站与 Supabase 接口），以及 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`、`frame-ancestors 'none'`。
+- **数据库权限**：所有表开启 RLS，匿名用户只能读取公开内容；私人信件表没有任何匿名读策略；投稿写入全部走受控 SECURITY DEFINER RPC。
+- **隐私脱敏**：公开视图会把私密挂饰替换为 `secret`；`get_letter_reply` 只返回标题 / 正文 / 回信，不返回联系方式与图片路径。
 
 ### 统计口径
 

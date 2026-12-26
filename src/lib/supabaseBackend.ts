@@ -146,6 +146,9 @@ function raise(error: PostgrestError | Error | null | undefined, fallback: strin
     if (/slot|ornaments_slot|duplicate key/i.test(text)) throw new SlotTakenError();
   }
   const message = error && 'message' in error ? error.message : '';
+  if (/rate_limited/i.test(message)) {
+    throw new AppError('操作有点频繁啦，休息一小会儿再试试吧。');
+  }
   throw new AppError(message ? `${fallback}：${message}` : fallback);
 }
 

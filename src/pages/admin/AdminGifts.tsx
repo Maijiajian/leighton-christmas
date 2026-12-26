@@ -5,6 +5,7 @@ import {
   compressImageBlob,
   formatDateTime,
   formatUnlockCountdown,
+  isSafeHttpUrl,
   validateImageFile,
 } from '../../lib/utils';
 import { CloseIcon, PlusIcon, TrashIcon, UploadIcon } from '../../components/Icons';
@@ -180,6 +181,14 @@ export function AdminGifts({ dataVersion, onChanged }: AdminGiftsProps) {
       !editing.link_url.trim()
     ) {
       setFormError(editing.content_type === 'music' ? '请填写音乐链接。' : '请填写惊喜网页链接。');
+      return;
+    }
+    if (
+      (editing.content_type === 'music' || editing.content_type === 'link') &&
+      editing.link_url.trim() &&
+      !isSafeHttpUrl(editing.link_url)
+    ) {
+      setFormError('链接需要以 https:// 或 http:// 开头。');
       return;
     }
     setSaving(true);

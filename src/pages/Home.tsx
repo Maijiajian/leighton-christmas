@@ -321,6 +321,11 @@ export function Home() {
     <div className={`home${entering ? ' is-entering' : ''}`}>
       <GlobalDefs />
       <SkyBackground />
+      <div className="ambient-orbs" aria-hidden="true">
+        {Array.from({ length: 7 }).map((_, i) => (
+          <span key={i} />
+        ))}
+      </div>
 
       <header className="topbar">
         <a
@@ -458,7 +463,7 @@ export function Home() {
           <span className="stat-icon">
             <SparkleIcon size={16} />
           </span>
-          <span className="stat-num">{stats.lights}</span>
+          <span className="stat-num" key={`lights-${stats.lights}`}>{stats.lights}</span>
           <span className="stat-label">盏灯已点亮</span>
         </div>
         <span className="stat-divider" aria-hidden="true" />
@@ -466,7 +471,7 @@ export function Home() {
           <span className="stat-icon">
             <OrnamentIcon size={16} />
           </span>
-          <span className="stat-num">{stats.ornaments}</span>
+          <span className="stat-num" key={`ornaments-${stats.ornaments}`}>{stats.ornaments}</span>
           <span className="stat-label">枚挂饰</span>
         </div>
         <span className="stat-divider" aria-hidden="true" />
@@ -474,7 +479,7 @@ export function Home() {
           <span className="stat-icon">
             <GiftIcon size={16} />
           </span>
-          <span className="stat-num">{gifts.length}</span>
+          <span className="stat-num" key={`gifts-${gifts.length}`}>{gifts.length}</span>
           <span className="stat-label">份礼物</span>
         </div>
         <span className="stat-divider" aria-hidden="true" />
@@ -482,7 +487,7 @@ export function Home() {
           <span className="stat-icon">
             <ImageIcon size={16} />
           </span>
-          <span className="stat-num">{stats.photos}</span>
+          <span className="stat-num" key={`photos-${stats.photos}`}>{stats.photos}</span>
           <span className="stat-label">张照片</span>
         </div>
       </footer>

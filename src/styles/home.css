@@ -383,6 +383,19 @@
   text-shadow: 0 0 28px rgba(244, 200, 106, 0.38);
   transform: rotate(-3deg);
   transform-origin: left center;
+  animation: heroGlow 6.5s ease-in-out infinite;
+}
+
+@keyframes heroGlow {
+  0%,
+  100% {
+    text-shadow: 0 0 28px rgba(244, 200, 106, 0.38);
+  }
+  50% {
+    text-shadow:
+      0 0 46px rgba(244, 200, 106, 0.72),
+      0 0 16px rgba(255, 236, 170, 0.5);
+  }
 }
 
 .hero-greeting {
@@ -1102,6 +1115,101 @@
   background: rgba(244, 200, 106, 0.16);
 }
 
+/* ---------- 环境光点 ---------- */
+
+.ambient-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-orbs span {
+  position: absolute;
+  bottom: -10vh;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, 0.95), rgba(244, 200, 106, 0) 70%);
+  box-shadow: 0 0 14px rgba(244, 200, 106, 0.6);
+  opacity: 0;
+  animation: orbFloat 20s linear infinite;
+}
+
+.ambient-orbs span:nth-child(1) {
+  left: 7%;
+  width: 7px;
+  height: 7px;
+  animation-duration: 22s;
+  animation-delay: 0s;
+}
+
+.ambient-orbs span:nth-child(2) {
+  left: 22%;
+  width: 10px;
+  height: 10px;
+  animation-duration: 27s;
+  animation-delay: 4s;
+}
+
+.ambient-orbs span:nth-child(3) {
+  left: 38%;
+  width: 6px;
+  height: 6px;
+  animation-duration: 19s;
+  animation-delay: 9s;
+}
+
+.ambient-orbs span:nth-child(4) {
+  left: 55%;
+  width: 9px;
+  height: 9px;
+  animation-duration: 25s;
+  animation-delay: 2s;
+}
+
+.ambient-orbs span:nth-child(5) {
+  left: 71%;
+  width: 7px;
+  height: 7px;
+  animation-duration: 21s;
+  animation-delay: 12s;
+}
+
+.ambient-orbs span:nth-child(6) {
+  left: 84%;
+  width: 11px;
+  height: 11px;
+  animation-duration: 28s;
+  animation-delay: 6s;
+}
+
+.ambient-orbs span:nth-child(7) {
+  left: 94%;
+  width: 6px;
+  height: 6px;
+  animation-duration: 18s;
+  animation-delay: 15s;
+}
+
+@keyframes orbFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(26px, -118vh, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
 /* ---------- 右侧互动入口 ---------- */
 
 .action-rail {
@@ -1137,10 +1245,33 @@
 }
 
 .action-btn:hover {
-  transform: translateX(-4px);
+  transform: translateX(-4px) rotate(-1.2deg) scale(1.02);
   border-color: rgba(244, 200, 106, 0.55);
   background: rgba(14, 32, 54, 0.78);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36);
+}
+
+.action-btn:hover .action-icon {
+  animation: iconWiggle 0.55s var(--ease-soft);
+}
+
+.action-btn:active {
+  transform: translateX(-2px) scale(0.96);
+}
+
+@keyframes iconWiggle {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  30% {
+    transform: rotate(-12deg) scale(1.1);
+  }
+  60% {
+    transform: rotate(9deg) scale(1.06);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
 }
 
 .action-btn.is-primary {
@@ -1159,6 +1290,13 @@
   border: 1px solid rgba(244, 200, 106, 0.2);
   background: rgba(244, 200, 106, 0.12);
   color: var(--gold-bright);
+  transition:
+    transform 0.25s var(--ease-soft),
+    box-shadow 0.25s ease;
+}
+
+.action-btn:hover .action-icon {
+  box-shadow: 0 0 18px rgba(244, 200, 106, 0.35);
 }
 
 .action-btn.is-primary .action-icon {
@@ -1220,12 +1358,32 @@
 }
 
 .stat-num {
+  display: inline-block;
   font-family: var(--serif-en);
   font-size: 20px;
   font-weight: 600;
   line-height: 1;
   color: var(--gold-bright);
   font-variant-numeric: tabular-nums;
+  animation: statPop 0.55s var(--ease-soft) both;
+}
+
+@keyframes statPop {
+  0% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.stat-item:hover .stat-icon {
+  animation: iconWiggle 0.55s var(--ease-soft);
 }
 
 .stat-label {
@@ -2192,7 +2350,23 @@
   }
 
   .dock-btn:active {
-    transform: scale(0.96);
+    transform: scale(0.92) translateY(1px);
+  }
+
+  .dock-btn:active svg {
+    animation: dockPop 0.35s var(--ease-soft);
+  }
+
+  @keyframes dockPop {
+    0% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.22) rotate(-8deg);
+    }
+    100% {
+      transform: scale(1);
+    }
   }
 
   .dock-btn.is-primary {
@@ -2201,6 +2375,17 @@
     color: #3a2409;
     font-weight: 600;
     box-shadow: 0 8px 22px rgba(244, 200, 106, 0.3);
+    animation: dockGlow 3.4s ease-in-out infinite;
+  }
+
+  @keyframes dockGlow {
+    0%,
+    100% {
+      box-shadow: 0 8px 22px rgba(244, 200, 106, 0.3);
+    }
+    50% {
+      box-shadow: 0 10px 30px rgba(244, 200, 106, 0.58);
+    }
   }
 
   .toast {
@@ -2337,7 +2522,12 @@
   .star-spark,
   .tree-bulb .bulb-halo,
   .tree-bulb .bulb-core,
-  .wish-light {
+  .wish-light,
+  .ambient-orbs span,
+  .hero-script,
+  .stat-num,
+  .btn-gold,
+  .dock-btn.is-primary {
     animation: none !important;
   }
 }

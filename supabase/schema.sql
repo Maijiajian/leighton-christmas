@@ -187,6 +187,16 @@ create table if not exists public.visits (
 create index if not exists visits_created_idx on public.visits (created_at desc);
 create index if not exists visits_visitor_idx on public.visits (visitor_id);
 
+-- ---------- api_rate_limits：公开接口限流（防刷接口 / 暴力猜密码） ----------
+-- 不对 anon / authenticated 开放任何权限，只在 SECURITY DEFINER 函数内部读写。
+create table if not exists public.api_rate_limits (
+  action text not null,
+  client_key text not null,
+  window_start timestamptz not null default now(),
+  hits integer not null default 0,
+  primary key (action, client_key)
+);
+
 -- ============================================================================
 -- 2. 辅助函数：管理员判断 / 新用户触发
 -- ============================================================================
@@ -227,6 +237,56 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- ---------- 接口限流：按来源 IP 在时间窗口内限制调用次数 ----------
+-- 超过限制时抛出 rate_limited，前端会提示「操作有点频繁啦」。
+create or replace function public.enforce_rate_limit(
+  p_action text,
+  p_limit integer,
+  p_window_seconds integer
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_headers jsonb;
+  v_ip text;
+  v_window interval := make_interval(secs => greatest(coalesce(p_window_seconds, 60), 1));
+  v_row public.api_rate_limits%rowtype;
+begin
+  begin
+    v_headers := nullif(current_setting('request.headers', true), '')::jsonb;
+  exception when others then
+    v_headers := null;
+  end;
+
+  v_ip := btrim(split_part(coalesce(v_headers ->> 'x-forwarded-for', ''), ',', 1));
+  if v_ip = '' then
+    v_ip := btrim(coalesce(v_headers ->> 'cf-connecting-ip', ''));
+  end if;
+  if v_ip = '' then
+    v_ip := 'unknown';
+  end if;
+
+  insert into public.api_rate_limits as r (action, client_key, window_start, hits)
+  values (p_action, left(v_ip, 100), now(), 1)
+  on conflict (action, client_key) do update
+    set hits = case when r.window_start <= now() - v_window then 1 else r.hits + 1 end,
+        window_start = case when r.window_start <= now() - v_window then now() else r.window_start end
+  returning * into v_row;
+
+  -- 偶尔顺手清理一天前的旧记录，避免表无限增长
+  if random() < 0.01 then
+    delete from public.api_rate_limits where window_start < now() - interval '1 day';
+  end if;
+
+  if v_row.hits > greatest(coalesce(p_limit, 1), 1) then
+    raise exception using errcode = 'P0001', message = 'rate_limited';
+  end if;
+end;
+$$;
+
 -- ============================================================================
 -- 3. 行级安全策略（RLS）
 -- ============================================================================
@@ -242,6 +302,7 @@ alter table public.likes enable row level security;
 alter table public.site_settings enable row level security;
 alter table public.site_secrets enable row level security;
 alter table public.visits enable row level security;
+alter table public.api_rate_limits enable row level security;
 
 -- profiles
 drop policy if exists "profiles_select_own_or_admin" on public.profiles;
@@ -329,6 +390,8 @@ create policy "site_settings_admin_all" on public.site_settings
   using (public.is_admin()) with check (public.is_admin());
 
 -- site_secrets：不创建任何策略，RLS 开启后匿名/普通用户都无法读写（只有 SECURITY DEFINER 函数可访问）
+
+-- api_rate_limits：同样不创建任何策略，并且回收了表级权限，只有 SECURITY DEFINER 函数可访问
 
 -- visits：仅管理员可读，写入仅经 record_visit RPC
 drop policy if exists "visits_admin_select" on public.visits;
@@ -451,6 +514,8 @@ declare
   v_drawing text;
   v_media_path text;
 begin
+  perform public.enforce_rate_limit('create_ornament', 20, 600);
+
   if p_type not in (
     'star', 'bell', 'gingerbread', 'stocking', 'snowman', 'bear',
     'reindeer', 'gift', 'crystal', 'candy', 'photo', 'drawing'
@@ -480,11 +545,20 @@ begin
   v_drawing := nullif(btrim(coalesce(p_drawing_url, '')), '');
   v_media_path := nullif(btrim(coalesce(p_media_path, '')), '');
 
-  if v_photo is not null and v_photo !~* '^(https://|data:image/)' then
+  -- 只接受本网站 Storage 公开桶里的图片地址，防止挂上任意外链 / 追踪像素
+  if v_photo is not null
+     and (char_length(v_photo) > 500
+          or v_photo !~* '^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/public-media/') then
     raise exception using errcode = '22023', message = 'invalid photo url';
   end if;
-  if v_drawing is not null and v_drawing !~* '^(https://|data:image/)' then
+  if v_drawing is not null
+     and (char_length(v_drawing) > 500
+          or v_drawing !~* '^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/public-media/') then
     raise exception using errcode = '22023', message = 'invalid drawing url';
+  end if;
+  if v_media_path is not null
+     and (char_length(v_media_path) > 200 or v_media_path !~ '^(photos|drawings|gifts)/[A-Za-z0-9._-]+$') then
+    raise exception using errcode = '22023', message = 'invalid media path';
   end if;
   if p_type = 'photo' and v_photo is null then
     raise exception using errcode = '22023', message = 'photo url required';
@@ -543,6 +617,8 @@ declare
   v_content text;
   v_image text;
 begin
+  perform public.enforce_rate_limit('send_letter', 8, 600);
+
   v_image := nullif(btrim(coalesce(p_image_ref, '')), '');
   v_title := btrim(coalesce(p_title, ''));
   v_content := btrim(coalesce(p_content, ''));
@@ -601,6 +677,8 @@ declare
   v_code text;
   v_letter public.private_messages%rowtype;
 begin
+  perform public.enforce_rate_limit('get_letter_reply', 40, 600);
+
   v_code := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
   if char_length(v_code) < 8 then
     return null;
@@ -643,6 +721,8 @@ declare
   v_headers jsonb;
   v_ua text;
 begin
+  perform public.enforce_rate_limit('record_visit', 240, 600);
+
   if p_visitor_id is null then
     raise exception using errcode = '22023', message = 'invalid visitor';
   end if;
@@ -672,7 +752,6 @@ $$;
 create or replace function public.verify_site_password(p_password text)
 returns boolean
 language plpgsql
-stable
 security definer
 set search_path = public, extensions
 as $$
@@ -680,6 +759,9 @@ declare
   v_enabled boolean;
   v_hash text;
 begin
+  -- 限流：同一 IP 10 分钟内最多尝试 12 次，防止暴力猜访问密码
+  perform public.enforce_rate_limit('verify_password', 12, 600);
+
   select coalesce((value #>> '{}')::boolean, false)
     into v_enabled
     from public.site_settings
@@ -767,6 +849,9 @@ grant select, update on public.profiles to authenticated;
 -- 访问统计：仅管理员可读，写入仅通过 record_visit() RPC
 grant select on public.visits to authenticated;
 
+-- 接口限流表：不对外暴露（只有 SECURITY DEFINER 限流函数内部可读写）
+revoke all on public.api_rate_limits from anon, authenticated;
+
 -- 旧版留言 / 点赞表（已下线，仅保留历史数据供管理员查看）
 grant select on public.messages to authenticated;
 grant select on public.likes to authenticated;
@@ -806,6 +891,9 @@ grant execute on function public.verify_site_password(text) to anon, authenticat
 
 revoke all on function public.admin_set_site_password(text) from public;
 grant execute on function public.admin_set_site_password(text) to authenticated;
+
+-- 限流函数只给 SECURITY DEFINER 函数内部调用，不对外暴露
+revoke all on function public.enforce_rate_limit(text, integer, integer) from public, anon, authenticated;
 
 -- ============================================================================
 -- 9. 默认站点设置与礼物盒内容（仅在不存在时写入，不会覆盖你的修改）

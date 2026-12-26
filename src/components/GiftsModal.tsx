@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Gift } from '../lib/types';
-import { formatDateTime, formatUnlockCountdown } from '../lib/utils';
+import { formatDateTime, formatUnlockCountdown, isSafeHttpUrl } from '../lib/utils';
 import {
   ArrowLeftIcon,
   ChevronRightIcon,
@@ -106,7 +106,7 @@ export function GiftsModal({ gifts, focusGiftId = null, onClose }: GiftsModalPro
                     <MusicNoteIcon size={20} />
                     <span>点开播放，听听植树人为你准备的旋律</span>
                   </div>
-                  {selected.link_url || selected.content ? (
+                  {isSafeHttpUrl(selected.link_url) || isSafeHttpUrl(selected.content) ? (
                     <audio controls preload="none" src={selected.link_url || selected.content} />
                   ) : null}
                   {selected.link_url && selected.content ? <p>{selected.content}</p> : null}
@@ -116,10 +116,10 @@ export function GiftsModal({ gifts, focusGiftId = null, onClose }: GiftsModalPro
               {selected.content_type === 'link' ? (
                 <div className="gift-link">
                   {selected.content ? <p className="gift-text">{selected.content}</p> : null}
-                  {selected.link_url ? (
+                  {isSafeHttpUrl(selected.link_url) ? (
                     <a
                       className="btn-gold"
-                      href={selected.link_url}
+                      href={selected.link_url ?? undefined}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

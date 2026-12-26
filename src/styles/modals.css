@@ -789,11 +789,21 @@
   transition:
     border-color 0.2s ease,
     background 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    transform 0.22s var(--ease-soft);
 }
 
 .vis-card:hover {
   border-color: rgba(244, 200, 106, 0.45);
+  transform: translateY(-2px);
+}
+
+.vis-card:active {
+  transform: scale(0.97);
+}
+
+.vis-card:hover .vis-icon {
+  animation: iconWiggle 0.55s var(--ease-soft);
 }
 
 .vis-card.is-active {

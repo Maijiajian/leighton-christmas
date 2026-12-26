@@ -168,6 +168,19 @@ export function dataUrlToBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: mime });
 }
 
+/** 仅允许 http(s) 链接或站内相对路径，避免 javascript: 等危险协议 */
+export function isSafeHttpUrl(value: string | null | undefined): boolean {
+  const trimmed = (value ?? '').trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 export function normalizeLookupCode(value: string): string {
   return (value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }

@@ -145,6 +145,8 @@ a {
 .btn-subtle,
 .btn-danger,
 .btn-ghost {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -167,24 +169,45 @@ a {
 .btn-gold {
   border: 1px solid rgba(255, 231, 170, 0.85);
   background: linear-gradient(135deg, #ffe8ac 0%, #f2c163 45%, #d79a3c 100%);
+  background-size: 150% 150%;
   color: #33210a;
   font-weight: 600;
   box-shadow:
     0 10px 26px rgba(244, 200, 106, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  animation: goldBreath 5s ease-in-out infinite;
+}
+
+.btn-gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.65) 48%, transparent 64%);
+  transform: translateX(-130%);
+  pointer-events: none;
 }
 
 .btn-gold:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 14px 34px rgba(244, 200, 106, 0.42);
-  filter: brightness(1.04);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 16px 36px rgba(244, 200, 106, 0.48);
+  filter: brightness(1.05);
+}
+
+.btn-gold:hover:not(:disabled)::after {
+  animation: btnShine 0.8s ease;
 }
 
 .btn-gold:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.95);
+  box-shadow: 0 8px 20px rgba(244, 200, 106, 0.34);
 }
 
-.btn-subtle {
+.btn-gold:disabled {
+  animation: none;
+}
+
+.btn-subtle,
+.btn-ghost {
   border: 1px solid rgba(244, 200, 106, 0.26);
   background: rgba(255, 255, 255, 0.05);
   color: var(--ink);
@@ -196,6 +219,13 @@ a {
   background: rgba(244, 200, 106, 0.13);
   border-color: rgba(244, 200, 106, 0.55);
   color: var(--gold-bright);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(244, 200, 106, 0.18);
+}
+
+.btn-subtle:active:not(:disabled),
+.btn-ghost:active:not(:disabled) {
+  transform: translateY(0) scale(0.95);
 }
 
 .btn-danger {
@@ -207,18 +237,42 @@ a {
 .btn-danger:hover:not(:disabled) {
   background: rgba(194, 47, 62, 0.3);
   color: #fff;
+  transform: translateY(-1px) rotate(-1.5deg);
+}
+
+.btn-danger:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .btn-ghost {
-  border: 1px solid rgba(244, 200, 106, 0.45);
+  border-color: rgba(244, 200, 106, 0.45);
   background: rgba(255, 255, 255, 0.04);
   color: var(--gold-bright);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .btn-ghost:hover:not(:disabled) {
   background: rgba(244, 200, 106, 0.13);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(244, 200, 106, 0.18);
+}
+
+@keyframes goldBreath {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes btnShine {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(130%);
+  }
 }
 
 .btn-gold.small,
@@ -256,6 +310,26 @@ a {
   border-color: rgba(244, 200, 106, 0.5);
   color: #fff;
   transform: translateY(-1px);
+  animation: cuteWiggle 0.5s var(--ease-soft);
+}
+
+.icon-btn:active {
+  transform: scale(0.9);
+}
+
+@keyframes cuteWiggle {
+  0% {
+    transform: translateY(-1px) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-1px) rotate(-9deg) scale(1.06);
+  }
+  60% {
+    transform: translateY(-1px) rotate(7deg) scale(1.05);
+  }
+  100% {
+    transform: translateY(-1px) rotate(0deg) scale(1);
+  }
 }
 
 /* ---------- 表单 ---------- */
@@ -454,6 +528,42 @@ a {
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+/* ---------- 点击星光特效（由 src/lib/fx.ts 注入） ---------- */
+
+.fx-spark-burst {
+  position: fixed;
+  z-index: 9999;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.fx-spark-burst i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--size, 5px);
+  height: var(--size, 5px);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(255, 227, 160, 0.9);
+  animation: fxSparkFly 0.62s var(--ease-soft) both;
+}
+
+@keyframes fxSparkFly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.15);
   }
 }
 
