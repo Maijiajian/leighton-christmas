@@ -15,6 +15,17 @@
   to = "/index.html"
   status = 200
 
+# 旧素材路径（已换成体积更小的 WebP）做 301，避免旧缓存页面里图片 404
+[[redirects]]
+  from = "/hand-tree.png"
+  to = "/hand-tree.webp"
+  status = 301
+
+[[redirects]]
+  from = "/nailong.png"
+  to = "/nailong.webp"
+  status = 301
+
 # 安全响应头 + 静态资源缓存
 [[headers]]
   for = "/*"
