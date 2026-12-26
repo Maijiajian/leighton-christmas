@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#050c17" />
+    <!-- 微信内置浏览器（X5）会长时间缓存 HTML，导致更新后仍看到旧版；这几行让它每次回源校验（静态资源本身带哈希，可以放心不缓存入口页） -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <!-- 和 netlify.toml / vercel.json 里响应头一致的内容安全策略；静态托管不支持响应头时靠它兜底（frame-ancestors 只能走响应头，meta 里不能写） -->
     <meta
       http-equiv="Content-Security-Policy"
