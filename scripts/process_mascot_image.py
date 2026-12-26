@@ -4,7 +4,7 @@
 用法（Windows PowerShell）：
     python scripts/process_mascot_image.py
 
-读取 `scripts/nailong-source.jpg`，输出 `public/nailong.png`（约 359x560，页面上按 100px 宽显示，1.5x 以上清晰度）。
+读取 `scripts/nailong-source.jpg`，输出 `public/nailong.webp`（约 359x560，页面上按 100px 宽显示，1.5x 以上清晰度）。
 抠图方式：从画布四周向内做泛洪，把纯白底和地面灰色阴影连通的区域去掉，再腐蚀 2px 去掉白色毛边、羽化半透明边缘。
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "scripts" / "nailong-source.jpg"
-OUT = ROOT / "public" / "nailong.png"
+OUT = ROOT / "public" / "nailong.webp"
 PREVIEW = ROOT / "scripts" / "nailong-preview.jpg"
 
 OUT_HEIGHT = 560
@@ -72,7 +72,7 @@ def main() -> None:
     out = out.resize((width, height), Image.LANCZOS)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    out.save(OUT, optimize=True)
+    out.save(OUT, format="WEBP", quality=84, method=6)
 
     preview = Image.new("RGB", (width + 120, height + 120), (11, 27, 46))
     preview.paste(out, (60, 60), out)

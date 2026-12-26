@@ -23,6 +23,7 @@ import { AdminGifts } from './admin/AdminGifts';
 import { AdminLetters } from './admin/AdminLetters';
 import { AdminOverview } from './admin/AdminOverview';
 import { AdminSettings } from './admin/AdminSettings';
+import '../styles/admin.css';
 
 type AdminSection = 'overview' | 'letters' | 'content' | 'gifts' | 'settings';
 

@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessGate } from '../components/AccessGate';
-import { AddOrnamentModal } from '../components/AddOrnamentModal';
 import { ChristmasTree } from '../components/ChristmasTree';
-import { GiftsModal } from '../components/GiftsModal';
 import { GlobalDefs } from '../components/GlobalDefs';
 import {
   GiftIcon,
@@ -14,10 +12,8 @@ import {
   SparkleIcon,
 } from '../components/Icons';
 import { IntroOverlay } from '../components/IntroOverlay';
-import { MailboxModal } from '../components/MailboxModal';
 import { MenuDrawer } from '../components/MenuDrawer';
 import { MusicControl } from '../components/MusicControl';
-import { OrnamentDetailModal } from '../components/OrnamentDetailModal';
 import { SkyBackground } from '../components/SkyBackground';
 import { Toast, type ToastState } from '../components/Toast';
 import { getBackend, IS_SUPABASE_CONFIGURED } from '../lib/backend';
@@ -31,6 +27,20 @@ import type {
   SiteSettings,
 } from '../lib/types';
 import { getVisitorId, prefersReducedMotion } from '../lib/utils';
+
+// 弹窗都按需加载：访客不点开就完全不用下载它们的代码（含画板、裁剪器、纪念卡等）
+const AddOrnamentModal = lazy(() =>
+  import('../components/AddOrnamentModal').then((m) => ({ default: m.AddOrnamentModal })),
+);
+const MailboxModal = lazy(() =>
+  import('../components/MailboxModal').then((m) => ({ default: m.MailboxModal })),
+);
+const GiftsModal = lazy(() =>
+  import('../components/GiftsModal').then((m) => ({ default: m.GiftsModal })),
+);
+const OrnamentDetailModal = lazy(() =>
+  import('../components/OrnamentDetailModal').then((m) => ({ default: m.OrnamentDetailModal })),
+);
 
 type AddType = Exclude<OrnamentType, 'secret'>;
 
@@ -530,41 +540,43 @@ export function Home() {
         onOpenDrawing={() => openAdd('drawing')}
       />
 
-      {modal.type === 'add' ? (
-        <AddOrnamentModal
-          key={modal.initialType ?? 'add-default'}
-          initialType={modal.initialType ?? null}
-          ornaments={ornaments}
-          siteName={settings.site_name}
-          onClose={closeModal}
-          onCreated={handleOrnamentCreated}
-          onRefreshOrnaments={refreshOrnamentsOnly}
-        />
-      ) : null}
+      <Suspense fallback={null}>
+        {modal.type === 'add' ? (
+          <AddOrnamentModal
+            key={modal.initialType ?? 'add-default'}
+            initialType={modal.initialType ?? null}
+            ornaments={ornaments}
+            siteName={settings.site_name}
+            onClose={closeModal}
+            onCreated={handleOrnamentCreated}
+            onRefreshOrnaments={refreshOrnamentsOnly}
+          />
+        ) : null}
 
-      {modal.type === 'mail' ? (
-        <MailboxModal
-          initialVisibility={modal.visibility ?? 'private'}
-          onClose={closeModal}
-          onSent={() => {
-            refreshPublic().catch(() => {
-              /* ignore */
-            });
-          }}
-        />
-      ) : null}
+        {modal.type === 'mail' ? (
+          <MailboxModal
+            initialVisibility={modal.visibility ?? 'private'}
+            onClose={closeModal}
+            onSent={() => {
+              refreshPublic().catch(() => {
+                /* ignore */
+              });
+            }}
+          />
+        ) : null}
 
-      {modal.type === 'gifts' ? (
-        <GiftsModal gifts={gifts} focusGiftId={modal.giftId ?? null} onClose={closeModal} />
-      ) : null}
+        {modal.type === 'gifts' ? (
+          <GiftsModal gifts={gifts} focusGiftId={modal.giftId ?? null} onClose={closeModal} />
+        ) : null}
 
-      {modal.type === 'ornament' ? (
-        <OrnamentDetailModal
-          ornament={modal.ornament}
-          onClose={closeModal}
-          onAddAnother={() => setModal({ type: 'add' })}
-        />
-      ) : null}
+        {modal.type === 'ornament' ? (
+          <OrnamentDetailModal
+            ornament={modal.ornament}
+            onClose={closeModal}
+            onAddAnother={() => setModal({ type: 'add' })}
+          />
+        ) : null}
+      </Suspense>
 
       {showIntro ? <IntroOverlay settings={settings} onEnter={handleIntroEnter} /> : null}
 

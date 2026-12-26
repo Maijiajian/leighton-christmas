@@ -25,7 +25,14 @@ export function HandTreeArt({ extraLights = 0, entering = false }: HandTreeArtPr
       <div className="hand-tree-halo" aria-hidden="true" />
       <div className="hand-heart-glow" style={{ left: heartLeft, top: heartTop }} aria-hidden="true" />
 
-      <img className="hand-tree-img" src={HAND_TREE_IMAGE} alt="" draggable={false} />
+      <img
+        className="hand-tree-img"
+        src={HAND_TREE_IMAGE}
+        alt=""
+        draggable={false}
+        fetchPriority="high"
+        decoding="async"
+      />
 
       <svg
         className="hand-lights"

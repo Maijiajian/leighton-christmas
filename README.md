@@ -1,4 +1,4 @@
-# Leighton's Christmas Tree
+﻿# Leighton's Christmas Tree
 
 > Leave a little light, share a little love.
 >
@@ -37,11 +37,11 @@
 
 | 功能 | 说明 |
 | --- | --- |
-| 手绘圣诞树主视觉 | 使用项目内置的手绘树素材 `public/hand-tree.png`（由 `圣诞树图片.jpg` 处理而来），顶部爱心发光，树上 41 颗暖灯呼吸闪烁，底部雪地、礼物盒与红色信箱 |
+| 手绘圣诞树主视觉 | 使用项目内置的手绘树素材 `public/hand-tree.webp`（由 `圣诞树图片.jpg` 处理而来），顶部爱心发光，树上 41 颗暖灯呼吸闪烁，底部雪地、礼物盒与红色信箱 |
 | 星空、飘雪与流星 | Canvas 实时绘制星空闪烁、缓慢飘雪与偶尔划过的流星；尊重系统「减少动态效果」设置 |
 | 开场动画 | 深空星空 → 手绘树渐显 → 灯串依次点亮 → 爱心光晕 → `Merry Christmas` → 站名与祝福 → 按钮「进入圣诞树」「点亮圣诞树」；约 4.3 秒自动进入，支持跳过；同一浏览器只自动播放一次，可在菜单中「重看开场动画」 |
 | 添加挂饰 | 10 种精致 SVG 挂饰：金色星星、红色铃铛、姜饼人、圣诞袜、雪人、小熊、麋鹿、礼物盒、水晶球、圣诞糖果；支持昵称、祝福、公开 / 私密（私密挂饰在前台显示为「秘密挂饰」，不泄露昵称、祝福与图片） |
-| 专属圣诞纪念卡 | 成功挂上任意挂饰后立即触发拆礼物动画，并生成一张 1080×1440 高清 PNG 纪念卡：按挂饰类型自动匹配主题配色、专属称号与专属祝福语，背景以网站同款手绘圣诞树（`public/hand-tree.png`）作底纹，卡面包含挂饰图案、受赠人昵称（致 · 访客昵称）、赠礼人（Mr.leighton）与赠送日期，金箔边框 + 星光纹理；照片挂饰在卡面正中央圆形金托里直接铺满访客上传的那张照片（不是拍立得相框造型），手绘挂饰在卡面正中间放上传的手绘作品。弹窗只有「保存专属纪念卡」「返回圣诞树」两个按钮，提示「这是只属于你的圣诞回礼，长按图片保存这份回忆。」；点击「保存专属纪念卡」会直接触发浏览器下载自动保存（微信内被拦截时仍可长按图片保存）。纪念卡仅在当前页面内存中临时生成，不上传、不写入数据库或 localStorage，关闭弹窗 / 刷新即消失；每次赠送都会重新生成一张 |
+| 专属圣诞纪念卡 | 成功挂上任意挂饰后立即触发拆礼物动画，并生成一张 1080×1440 高清 PNG 纪念卡：按挂饰类型自动匹配主题配色、专属称号与专属祝福语，背景以网站同款手绘圣诞树（`public/hand-tree.webp`）作底纹，卡面包含挂饰图案、受赠人昵称（致 · 访客昵称）、赠礼人（Mr.leighton）与赠送日期，金箔边框 + 星光纹理；照片挂饰在卡面正中央圆形金托里直接铺满访客上传的那张照片（不是拍立得相框造型），手绘挂饰在卡面正中间放上传的手绘作品。弹窗只有「保存专属纪念卡」「返回圣诞树」两个按钮，提示「这是只属于你的圣诞回礼，长按图片保存这份回忆。」；点击「保存专属纪念卡」会直接触发浏览器下载自动保存（微信内被拦截时仍可长按图片保存）。纪念卡仅在当前页面内存中临时生成，不上传、不写入数据库或 localStorage，关闭弹窗 / 刷新即消失；每次赠送都会重新生成一张 |
 | 挂照片（拍立得） | 桌面右侧、手机底栏与菜单均有独立入口；支持手机相册与直接拍照、JPG / PNG / WebP、拖拽缩放裁剪、自动压缩为 900×900 JPEG、白色相框 + 木夹 + 悬挂绳的拍立得造型；点击树上拍立得可放大查看 |
 | 在线手绘挂饰 | 内置画板：画笔、橡皮、颜色选择、粗细调节、撤销、重做、清空、保存为透明 PNG，支持鼠标与触屏绘画，作为独立挂饰挂上树 |
 | 无限延伸的悬挂位置 | 27 个精选位置 + 超过 27 号后按黄金分割低差异序列不断生成新位置；选位器每次展示最多 38 个互不重叠的金色光点，挂饰越多位置继续向后延伸，可挂到索引 999999 |
@@ -49,7 +49,7 @@
 | 树底礼物盒 | 4 份默认礼物可自由编辑；支持文字、公开信、图片、音乐、惊喜网页链接；支持定时解锁与倒计时；点击拆开 |
 | 点亮圣诞树 | 真实统计来自数据库：已点亮灯光（树上未隐藏的挂饰数，包括私密秘密挂饰）、公开挂饰数、礼物盒数、公开照片数；灯串会随着挂饰增加而亮起更多心愿灯 |
 | 背景音乐 | 默认使用 Web Audio 实时合成的八音盒旋律，无需外部音频文件；管理员可在后台填写 `music_url` 使用自己的音乐外链；提供播放 / 暂停、音量调节、音乐开关；一进入网站就自动尝试播放（浏览器拦截自动播放时，会在第一次点击 / 按键 / 触摸时开始播放；手动暂停后会记住静音，不会再次自动播放） |
-| 访问密码（可选） | 管理员后台可开启；密码只以 BCrypt 哈希保存在 `site_secrets`，访客端通过数据库 RPC `verify_site_password` 在服务端校验，不暴露在前端代码里；密码页标题为「恭喜你发现了这一棵圣诞树」。卡片右上角站着吉祥物小奶龙（`public/nailong.png`，透明背景），平时轻轻晃动摇摆，开始输入密码时会探头偷看 |
+| 访问密码（可选） | 管理员后台可开启；密码只以 BCrypt 哈希保存在 `site_secrets`，访客端通过数据库 RPC `verify_site_password` 在服务端校验，不暴露在前端代码里；密码页标题为「恭喜你发现了这一棵圣诞树」。卡片右上角站着吉祥物小奶龙（`public/nailong.webp`，透明背景），平时轻轻晃动摇摆，开始输入密码时会探头偷看 |
 | 移动端优化 | 390px 宽度下无横向滚动；底部 5 个触控按钮「挂饰 / 照片 / 手绘 / 礼物 / 信箱」；树自适应屏幕；弹窗适配手机 |
 | 动态细节 | 环境光点缓缓上浮、`Merry Christmas` 呼吸微光、统计数字变化时弹跳、按钮悬停/按下有回弹与光泽扫过、点击按钮喷出一小簇星光（`src/lib/fx.ts`）；全部尊重系统「减少动态效果」设置 |
 
@@ -88,15 +88,15 @@
 ├─ supabase/
 │  └─ schema.sql                    # 完整建库脚本：表、索引、RLS、视图、RPC、Storage、Realtime、种子数据
 ├─ public/
-│  ├─ hand-tree.png                 # 处理后的手绘圣诞树（透明背景，960×1200）
-│  ├─ nailong.png                   # 访问密码门吉祥物贴图（透明背景，359×560）
+│  ├─ hand-tree.webp                 # 处理后的手绘圣诞树（透明背景 WebP，960×1200，约 80KB）
+│  ├─ nailong.webp                   # 访问密码门吉祥物贴图（透明背景 WebP，359×560，约 23KB）
 │  ├─ og-cover.png                  # 社交分享封面（1200×630）
 │  ├─ apple-touch-icon.png          # iOS 桌面图标（180×180）
 │  ├─ favicon.svg
 │  └─ robots.txt
 ├─ scripts/
-│  ├─ process_tree_image.py         # 从「圣诞树图片.jpg」生成 public/hand-tree.png
-│  ├─ process_mascot_image.py       # 从 scripts/nailong-source.jpg 抠出透明底吉祥物 public/nailong.png
+│  ├─ process_tree_image.py         # 从「圣诞树图片.jpg」生成 public/hand-tree.webp
+│  ├─ process_mascot_image.py       # 从 scripts/nailong-source.jpg 抠出透明底吉祥物 public/nailong.webp
 │  ├─ generate_social_assets.py     # 生成 og-cover.png 与 apple-touch-icon.png
 │  └─ backup-content.mjs            # 备份公开用户内容与图片到 backup/（npm run backup:content）
 ├─ backup/                          # 公开用户内容快照（content.json + media/ 图片，随仓库同步到 GitHub）
@@ -184,8 +184,8 @@ npm run dev
 | `npm run build` | 类型检查 + 生产构建，产物输出到 `dist/` |
 | `npm run preview` | 本地预览生产构建结果 |
 | `npm run backup:content` | 把公开用户内容（公开挂饰与祝福、拍立得照片、手绘、礼物盒、网站设置）及图片备份到 `backup/`，用于同步到 GitHub 长期保存 |
-| `python scripts/process_tree_image.py` | 由 `圣诞树图片.jpg` 重新生成 `public/hand-tree.png` |
-| `python scripts/process_mascot_image.py` | 由 `scripts/nailong-source.jpg` 重新抠出密码门吉祥物 `public/nailong.png` |
+| `python scripts/process_tree_image.py` | 由 `圣诞树图片.jpg` 重新生成 `public/hand-tree.webp` |
+| `python scripts/process_mascot_image.py` | 由 `scripts/nailong-source.jpg` 重新抠出密码门吉祥物 `public/nailong.webp` |
 | `python scripts/generate_social_assets.py` | 重新生成 `public/og-cover.png` 与 `public/apple-touch-icon.png` |
 
 > 提示：Windows PowerShell 5.1 不支持 `python - <<'PY'` 这种 heredoc 写法，请把代码写成 `.py` 文件再运行。
@@ -407,7 +407,7 @@ where id = (select id from auth.users where email = 'your-email@example.com');
 分享封面与图标已由脚本生成好（`public/og-cover.png`、`public/apple-touch-icon.png`）。想换成自己的图：
 
 - 直接替换 `public/og-cover.png`（建议保持 1200×630 PNG/JPG），或修改 `scripts/generate_social_assets.py` 后重新运行；`apple-touch-icon.png` 建议 180×180。
-- 如果换过 `圣诞树图片.jpg`，先运行 `python scripts/process_tree_image.py` 生成新的 `public/hand-tree.png`，再运行 `python scripts/generate_social_assets.py` 更新分享封面。
+- 如果换过 `圣诞树图片.jpg`，先运行 `python scripts/process_tree_image.py` 生成新的 `public/hand-tree.webp`，再运行 `python scripts/generate_social_assets.py` 更新分享封面。
 
 实际分享时：
 
@@ -518,6 +518,13 @@ git push
 - **数据库权限**：所有表开启 RLS，匿名用户只能读取公开内容；私人信件表没有任何匿名读策略；投稿写入全部走受控 SECURITY DEFINER RPC。
 - **隐私脱敏**：公开视图会把私密挂饰替换为 `secret`；`get_letter_reply` 只返回标题 / 正文 / 回信，不返回联系方式与图片路径。
 
+### 性能优化
+
+- **星空背景降载**（`src/components/SkyBackground.tsx`）：限制在 30fps、DPR 上限 1.5（手机）/ 1.75（桌面），星星与雪片数量下调；颜色写成常量 + `globalAlpha` 控制明暗，避免每帧为每颗粒子拼接 rgba 字符串；小星星不再绘制外圈光晕；系统开启「减少动态效果」时只画静态一帧。
+- **去掉全部 `backdrop-filter` 毛玻璃**：这些面板都压在会持续重绘的画布上，每帧都要重算模糊，是移动端掉帧的主因；改为更高不透明度的纯色 / 渐变背景（`--glass` 0.62 → 0.8），观感接近但几乎零成本。同时去掉 `.aurora` / `.intro-aurora` 上多余的 `blur(28px)`，以及手绘树 PNG 上的双层 `drop-shadow` 滤镜（改用 `.hand-tree-halo` 已有效果），「点亮圣诞树」的闪光动画也从改滤镜改为光晕缩放。
+- **代码分割**：`/admin` 与后台 CSS 单独打包（访客不下载）；添加挂饰、礼物盒、信箱、挂饰详情这些弹窗用 `React.lazy` 按需加载；`react` 与 `@supabase` 拆成独立 vendor chunk，方便长期缓存（`vite.config.ts`）。
+- **图片换成 WebP**：`public/hand-tree.webp`（230KB → 81KB）、`public/nailong.webp`（175KB → 23KB），手绘树 `<img>` 加 `fetchpriority="high"`；Netlify 对 `*.webp` / `*.png` 加一周缓存。
+
 ### 统计口径
 
 - **已点亮灯光**（`lights`）：`ornaments` 中 `hidden = false` 的总数（公开挂饰 + 私密秘密挂饰，每枚挂饰点亮一盏灯）。
@@ -539,7 +546,7 @@ git push
 
 ### 手绘圣诞树
 
-当前主视觉使用 `public/hand-tree.png`，它由用户提供的 `圣诞树图片.jpg` 经 `scripts/process_tree_image.py` 处理得到：
+当前主视觉使用 `public/hand-tree.webp`，它由用户提供的 `圣诞树图片.jpg` 经 `scripts/process_tree_image.py` 处理得到：
 
 1. 读取 `圣诞树图片.jpg`；
 2. 裁掉底部多余的 "Merry Christmas" 文字与地面笔触；
@@ -549,7 +556,7 @@ git push
 脚本中的 `SRC_CENTER_X`、`SRC_TOP_Y`、`SRC_CROP_BOTTOM`、`TREE_TOP_STAGE`、`TREE_SCALE` 是为当前图片调好的参数。若换一张手绘树：
 
 1. 替换根目录 `圣诞树图片.jpg`；
-2. 运行 `python scripts/process_tree_image.py` 生成新的 `public/hand-tree.png`；
+2. 运行 `python scripts/process_tree_image.py` 生成新的 `public/hand-tree.webp`；
 3. 可能需要微调 `scripts/process_tree_image.py` 顶部的位置参数，以及 `src/lib/handTree.ts` 中的 `HAND_TREE_TIERS`（6 层笔触的上下左右坐标与颜色）、`HAND_HEART`、`HAND_LIGHT_BULBS`、`HAND_SLOT_GEOMETRY` 等几何数据，让挂饰与灯珠对齐新的笔触；
 4. 运行 `python scripts/generate_social_assets.py` 更新分享封面与图标；
 5. `npm run dev` 查看效果。

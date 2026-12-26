@@ -5,7 +5,6 @@ import { installButtonFx } from './lib/fx';
 import './styles/base.css';
 import './styles/home.css';
 import './styles/modals.css';
-import './styles/admin.css';
 
 installButtonFx();
 

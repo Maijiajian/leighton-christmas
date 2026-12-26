@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Home · 星空、圣诞树、挂饰、主界面与开场动画
    ========================================================================== */
 
@@ -29,7 +29,6 @@
     radial-gradient(38% 26% at 18% 30%, rgba(46, 170, 150, 0.16), transparent 70%),
     radial-gradient(32% 24% at 84% 22%, rgba(110, 120, 220, 0.13), transparent 70%),
     radial-gradient(42% 28% at 62% 78%, rgba(247, 199, 106, 0.1), transparent 70%);
-  filter: blur(28px);
   animation: auroraDrift 22s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -188,8 +187,6 @@
   border-radius: 999px;
   background: var(--glass);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
@@ -280,8 +277,6 @@
   border-radius: 18px;
   background: var(--glass-strong);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   box-shadow: var(--shadow-soft);
   animation: panelIn 0.22s var(--ease-soft) both;
 }
@@ -513,6 +508,7 @@
   z-index: 2;
   transform-origin: 50% 92%;
   animation: treeSway 11s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes treeSway {
@@ -568,8 +564,6 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  filter: drop-shadow(0 0 18px rgba(255, 214, 140, 0.22)) drop-shadow(0 20px 28px rgba(0, 0, 0, 0.32));
-  transition: filter 0.6s ease;
 }
 
 .hand-heart-glow {
@@ -648,20 +642,22 @@
   mask-image: linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%);
 }
 
-.home.is-entering .hand-tree-img {
+.home.is-entering .hand-tree-halo {
   animation: handTreeBurst 2.6s ease-out both;
 }
 
 @keyframes handTreeBurst {
   0% {
-    filter: brightness(1) drop-shadow(0 0 0 rgba(255, 220, 150, 0));
+    opacity: 0.55;
+    transform: scale(0.92);
   }
   35% {
-    filter: brightness(1.35) saturate(1.2) drop-shadow(0 0 34px rgba(255, 220, 150, 0.85));
+    opacity: 1;
+    transform: scale(1.14);
   }
   100% {
-    filter: brightness(1) drop-shadow(0 0 18px rgba(255, 214, 140, 0.22))
-      drop-shadow(0 20px 28px rgba(0, 0, 0, 0.32));
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -1108,7 +1104,6 @@
   padding: 5px 14px;
   font-size: 11px;
   letter-spacing: 0.05em;
-  backdrop-filter: blur(10px);
 }
 
 .more-gifts-btn:hover {
@@ -1235,8 +1230,6 @@
   color: var(--ink);
   text-align: left;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   transition:
     transform 0.25s var(--ease-soft),
     border-color 0.25s ease,
@@ -1339,8 +1332,6 @@
   border-radius: 999px;
   background: var(--glass);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
 }
 
@@ -1410,9 +1401,7 @@
   position: fixed;
   inset: 0;
   z-index: 65;
-  background: rgba(2, 7, 14, 0.62);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(2, 7, 14, 0.72);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s ease;
@@ -1622,9 +1611,7 @@
   padding: 38px 34px 32px;
   border-radius: 28px;
   border: 1px solid var(--glass-border);
-  background: linear-gradient(160deg, rgba(13, 31, 53, 0.86), rgba(6, 15, 28, 0.92));
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: linear-gradient(160deg, rgba(13, 31, 53, 0.93), rgba(6, 15, 28, 0.96));
   box-shadow:
     var(--shadow-soft),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -1790,8 +1777,6 @@
   font-size: 12.5px;
   line-height: 1.55;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   animation: toastIn 0.35s var(--ease-soft) both;
 }
 
@@ -1908,7 +1893,6 @@
   background:
     radial-gradient(36% 24% at 76% 24%, rgba(110, 120, 220, 0.16), transparent 70%),
     radial-gradient(40% 26% at 24% 32%, rgba(46, 170, 150, 0.14), transparent 70%);
-  filter: blur(28px);
   animation: auroraDrift 18s ease-in-out infinite alternate;
 }
 
@@ -1923,12 +1907,10 @@
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid rgba(244, 200, 106, 0.25);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(9, 22, 40, 0.66);
   color: var(--ink-soft);
   font-size: 12px;
   letter-spacing: 0.1em;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 .intro-skip:hover {
@@ -2390,12 +2372,10 @@
     padding: 5px 2px;
     border-radius: 15px;
     border: 1px solid rgba(244, 200, 106, 0.16);
-    background: rgba(11, 26, 45, 0.72);
+    background: rgba(10, 23, 41, 0.86);
     color: var(--ink-soft);
     font-size: 10.5px;
     letter-spacing: 0.04em;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     transition:
       background 0.2s ease,
       color 0.2s ease,

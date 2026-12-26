@@ -45,7 +45,7 @@ export function AccessGate({ settings, onVerified }: AccessGateProps) {
     <div className="gate-screen">
       <div className="gate-card">
         <div className="gate-mascot" aria-hidden="true">
-          <img src="/nailong.png" alt="" draggable={false} />
+          <img src="/nailong.webp" alt="" draggable={false} />
         </div>
         <div className="gate-emblem" aria-hidden="true">
           <SparkleIcon size={16} />

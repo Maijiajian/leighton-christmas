@@ -370,7 +370,7 @@ export async function renderMemoryCard(options: MemoryCardOptions): Promise<stri
   ctx.fillRect(0, 0, CARD_W, CARD_H);
 
   // 背景里的手绘圣诞树（与网站主视觉同一颗树，淡淡的作为底纹）
-  const treeImg = await loadImage('/hand-tree.png');
+  const treeImg = await loadImage('/hand-tree.webp');
   if (treeImg && treeImg.naturalWidth > 0) {
     const treeH = 1060;
     const treeW = (treeH * treeImg.naturalWidth) / treeImg.naturalHeight;

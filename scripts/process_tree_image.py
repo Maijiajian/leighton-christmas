@@ -4,7 +4,7 @@
 用法（Windows PowerShell）：
     python scripts/process_tree_image.py
 
-默认读取项目根目录的 `圣诞树图片.jpg`，输出 `public/hand-tree.png`（960x1200，对应舞台 640x800 的 1.5 倍高清图）。
+默认读取项目根目录的 `圣诞树图片.jpg`，输出 `public/hand-tree.webp`（960x1200，对应舞台 640x800 的 1.5 倍高清图；WebP 比 PNG 小约 65%）。
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "圣诞树图片.jpg"
-OUT = ROOT / "public" / "hand-tree.png"
+OUT = ROOT / "public" / "hand-tree.webp"
 PREVIEW = ROOT / "scripts" / "hand-tree-preview.jpg"
 
 # 舞台坐标系（640 x 800），与 src/lib/slots.ts 中的舞台一致
@@ -84,7 +84,7 @@ def main() -> None:
         stage.paste(Image.alpha_composite(region, crop), (dx, dy))
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    stage.save(OUT, optimize=True)
+    stage.save(OUT, format="WEBP", quality=86, method=6)
 
     preview = Image.new("RGBA", stage.size, (7, 18, 34, 255))
     preview.alpha_composite(stage)

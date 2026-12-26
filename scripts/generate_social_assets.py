@@ -3,8 +3,8 @@
 用法（在项目根目录执行）：
     python scripts/generate_social_assets.py
 
-依赖：Pillow（pip install pillow）。素材来自 public/hand-tree.png，
-如果想换成别的图片，替换 public/hand-tree.png 后重新运行即可。
+依赖：Pillow（pip install pillow）。素材来自 public/hand-tree.webp，
+如果想换成别的图片，替换 public/hand-tree.webp 后重新运行即可。
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
-TREE_PATH = PUBLIC / "hand-tree.png"
+TREE_PATH = PUBLIC / "hand-tree.webp"
 
 FONT_SCRIPT = r"C:\Windows\Fonts\segoesc.ttf"
 FONT_SERIF = r"C:\Windows\Fonts\georgia.ttf"

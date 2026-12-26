@@ -1,6 +1,6 @@
 /**
  * 手绘圣诞树（用户提供的「圣诞树图片.jpg」）在舞台坐标系（640 × 800）中的几何数据。
- * 素材由 scripts/process_tree_image.py 生成：public/hand-tree.png（960 × 1200，透明背景）。
+ * 素材由 scripts/process_tree_image.py 生成：public/hand-tree.webp（960 × 1200，透明背景）。
  * 下面所有坐标与生成脚本中的映射参数保持一致：
  *   舞台 x = 320 + (原图 x - 241) * 1.38
  *   舞台 y = 36  + (原图 y - 9)   * 1.38
@@ -16,7 +16,7 @@ export interface HandTier {
   color: string;
 }
 
-export const HAND_TREE_IMAGE = '/hand-tree.png';
+export const HAND_TREE_IMAGE = '/hand-tree.webp';
 
 export const HAND_TREE_TIERS: HandTier[] = [
   { key: 'red', top: 121.6, bottom: 160.2, left: 286.9, right: 368.3, color: '#e75f30' },

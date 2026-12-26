@@ -15,8 +15,8 @@
   --crimson-bright: #e04b56;
   --pine: #145c43;
   --pine-deep: #082c21;
-  --glass: rgba(10, 24, 42, 0.62);
-  --glass-strong: rgba(8, 19, 35, 0.88);
+  --glass: rgba(9, 22, 40, 0.8);
+  --glass-strong: rgba(7, 17, 32, 0.94);
   --glass-border: rgba(244, 200, 106, 0.22);
   --line: rgba(244, 200, 106, 0.16);
   --paper: #f7eedb;
@@ -209,10 +209,8 @@ a {
 .btn-subtle,
 .btn-ghost {
   border: 1px solid rgba(244, 200, 106, 0.26);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(14, 30, 52, 0.72);
   color: var(--ink);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .btn-subtle:hover:not(:disabled) {
@@ -295,8 +293,6 @@ a {
   border: 1px solid var(--glass-border);
   background: var(--glass);
   color: var(--gold-bright);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26);
   transition:
     background 0.2s ease,
