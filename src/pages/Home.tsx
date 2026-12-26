@@ -307,6 +307,7 @@ export function Home() {
         <GlobalDefs />
         <SkyBackground />
         <AccessGate settings={settings} onVerified={handleVerified} />
+        <MusicControl musicUrl={settings.music_url} />
       </div>
     );
   }

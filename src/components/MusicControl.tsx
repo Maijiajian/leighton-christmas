@@ -6,6 +6,25 @@ interface MusicControlProps {
   musicUrl: string;
 }
 
+const MUTED_KEY = 'leighton_music_muted';
+
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeMuted(muted: boolean): void {
+  try {
+    if (muted) localStorage.setItem(MUTED_KEY, '1');
+    else localStorage.removeItem(MUTED_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 export function MusicControl({ musicUrl }: MusicControlProps) {
   const [playing, setPlaying] = useState(false);
   const [open, setOpen] = useState(false);
@@ -19,6 +38,9 @@ export function MusicControl({ musicUrl }: MusicControlProps) {
 
   useEffect(() => {
     let engine: MusicEngine | null = null;
+    let cancelled = false;
+    let removeGestureListeners: (() => void) | null = null;
+
     try {
       engine = createMusicEngine(musicUrl);
       engine.setVolume(volumeRef.current);
@@ -29,7 +51,47 @@ export function MusicControl({ musicUrl }: MusicControlProps) {
     engineRef.current = engine;
     setPlaying(false);
     setError('');
+
+    const startPlayback = async (silent: boolean) => {
+      const current = engineRef.current;
+      if (!current || current.isPlaying) return;
+      try {
+        current.setVolume(volumeRef.current);
+        await current.play();
+        if (cancelled) return;
+        setPlaying(true);
+        setError('');
+      } catch (e) {
+        if (cancelled || silent) return;
+        setPlaying(false);
+        setError(e instanceof Error ? e.message : '无法播放背景音乐。');
+      }
+    };
+
+    // 一进入网站就尝试自动播放；浏览器拦截自动播放时，改为在第一次点击 / 按键 / 触摸时开始播放
+    if (engine && !readMuted()) {
+      void startPlayback(true);
+      const onFirstGesture = (event: Event) => {
+        removeGestureListeners?.();
+        const target = event.target;
+        if (target instanceof Node && rootRef.current?.contains(target)) return;
+        void startPlayback(false);
+      };
+      const options: AddEventListenerOptions = { capture: true, passive: true };
+      document.addEventListener('pointerdown', onFirstGesture, options);
+      document.addEventListener('keydown', onFirstGesture, options);
+      document.addEventListener('touchstart', onFirstGesture, options);
+      removeGestureListeners = () => {
+        document.removeEventListener('pointerdown', onFirstGesture, options);
+        document.removeEventListener('keydown', onFirstGesture, options);
+        document.removeEventListener('touchstart', onFirstGesture, options);
+        removeGestureListeners = null;
+      };
+    }
+
     return () => {
+      cancelled = true;
+      removeGestureListeners?.();
       engineRef.current?.dispose();
       engineRef.current = null;
     };
@@ -44,6 +106,7 @@ export function MusicControl({ musicUrl }: MusicControlProps) {
     if (engine.isPlaying) {
       engine.pause();
       setPlaying(false);
+      writeMuted(true);
       return;
     }
     try {
@@ -51,6 +114,7 @@ export function MusicControl({ musicUrl }: MusicControlProps) {
       engine.setVolume(volumeRef.current);
       await engine.play();
       setPlaying(true);
+      writeMuted(false);
     } catch (e) {
       setPlaying(false);
       setError(e instanceof Error ? e.message : '无法播放背景音乐。');
