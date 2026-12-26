@@ -93,7 +93,9 @@
 │  └─ robots.txt
 ├─ scripts/
 │  ├─ process_tree_image.py         # 从「圣诞树图片.jpg」生成 public/hand-tree.png
-│  └─ generate_social_assets.py     # 生成 og-cover.png 与 apple-touch-icon.png
+│  ├─ generate_social_assets.py     # 生成 og-cover.png 与 apple-touch-icon.png
+│  └─ backup-content.mjs            # 备份公开用户内容与图片到 backup/（npm run backup:content）
+├─ backup/                          # 公开用户内容快照（content.json + media/ 图片，随仓库同步到 GitHub）
 ├─ src/
 │  ├─ main.tsx / App.tsx            # 入口与路由（/admin → 管理后台，其余 → 首页）
 │  ├─ pages/
@@ -174,6 +176,7 @@ npm run dev
 | `npm run typecheck` | TypeScript 类型检查（`tsc --noEmit`） |
 | `npm run build` | 类型检查 + 生产构建，产物输出到 `dist/` |
 | `npm run preview` | 本地预览生产构建结果 |
+| `npm run backup:content` | 把公开用户内容（公开挂饰与祝福、拍立得照片、手绘、礼物盒、网站设置）及图片备份到 `backup/`，用于同步到 GitHub 长期保存 |
 | `python scripts/process_tree_image.py` | 由 `圣诞树图片.jpg` 重新生成 `public/hand-tree.png` |
 | `python scripts/generate_social_assets.py` | 重新生成 `public/og-cover.png` 与 `public/apple-touch-icon.png` |
 
@@ -440,6 +443,22 @@ Vercel 会自动触发新一轮构建并上线（通常 1~2 分钟内生效）�
 
 - Supabase → **Database → Backups**（视套餐提供自动备份）；
 - 或 Table Editor 中逐表导出 CSV，重要数据可定期导出 `private_messages`、`ornaments`、`photos`、`drawings`、`gifts`。
+
+#### 公开用户内容备份（同步到 GitHub）
+
+想把朋友留下的公开内容（公开挂饰与祝福、拍立得照片、手绘作品、礼物盒、网站设置）随仓库保存到 GitHub 时，在项目根目录执行：
+
+```powershell
+npm run backup:content
+git add backup
+git commit -m "backup: 同步公开用户内容"
+git push
+```
+
+- 脚本 `scripts/backup-content.mjs` 读取 `.env.local` 里的 `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`，用公开接口拉取数据，并把公开图片下载到 `backup/media/photos/`、`backup/media/drawings/`、`backup/media/gifts/`；
+- 文本快照写入 `backup/content.json`（每次刷新 `generated_at`，图片内容没变会自动跳过，只写入新增或变化的图片）；
+- **不会**备份私人信件、私信图片、访问明细等仅主人可见的数据；私密挂饰在快照里只保留脱敏占位信息（`type: "secret"`）；
+- 详细说明见 `backup/README.md`。注意 `backup/` 会进入公开仓库，请确认只备份愿意公开的内容。
 
 #### 安全与账号维护
 

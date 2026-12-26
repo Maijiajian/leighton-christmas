@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "backup:content": "node scripts/backup-content.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.47.10",
