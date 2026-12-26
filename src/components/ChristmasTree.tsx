@@ -1,8 +1,9 @@
-import type { CSSProperties } from 'react';
+import { memo, useCallback, useMemo, type CSSProperties } from 'react';
 import type { Gift, Ornament, PublicStats } from '../lib/types';
-import { GIFT_POSITIONS, MAILBOX_POSITION, getSlotPosition } from '../lib/slots';
+import { GIFT_POSITIONS, MAILBOX_POSITION, getSlotPosition, layoutOrnaments } from '../lib/slots';
 import { HandTreeArt } from './HandTreeArt';
 import { OrnamentArt } from './OrnamentArt';
+import { OrnamentFigure } from './OrnamentFigure';
 
 const GIFT_SCHEMES = [
   { box: '#b32432', lid: '#d6414d', ribbon: '#f4c86a', shade: '#7e1823', dot: '#f8dfa0' },
@@ -118,7 +119,70 @@ export interface ChristmasTreeProps {
   onMailboxClick: () => void;
 }
 
-export function ChristmasTree({
+interface OrnamentNodeProps {
+  ornament: Ornament;
+  x: number;
+  y: number;
+  phase: number;
+  justAdded: boolean;
+  highlighted: boolean;
+  onSelect: (ornament: Ornament) => void;
+}
+
+/** 单枚挂饰：memo 之后，只有自己变了才重新渲染，挂饰再多也不会被整棵树拖着重绘 */
+const OrnamentNode = memo(function OrnamentNode({
+  ornament,
+  x,
+  y,
+  phase,
+  justAdded,
+  highlighted,
+  onSelect,
+}: OrnamentNodeProps) {
+  const large = ornament.type === 'photo' || ornament.type === 'drawing';
+  const classes = [
+    'ornament-btn',
+    large ? 'is-large' : '',
+    justAdded ? 'just-added' : '',
+    highlighted ? 'highlighted' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const imageUrl = ornament.type === 'photo' ? ornament.photo_url : ornament.drawing_url;
+  const handleClick = useCallback(() => onSelect(ornament), [onSelect, ornament]);
+
+  return (
+    <button
+      type="button"
+      className={classes}
+      style={
+        {
+          left: `${x}%`,
+          top: `${y}%`,
+          ['--phase' as string]: `${phase * 3.2}s`,
+        } as CSSProperties
+      }
+      onClick={handleClick}
+      aria-label={
+        ornament.type === 'secret'
+          ? '一枚悄悄挂上的秘密挂饰'
+          : `${ornament.nickname ?? '朋友'} 的挂饰：${ornament.blessing ?? ''}`
+      }
+    >
+      <span className="ornament-swing">
+        {large ? (
+          <OrnamentFigure type={ornament.type as 'photo' | 'drawing'} url={imageUrl} />
+        ) : (
+          <OrnamentArt type={ornament.type} />
+        )}
+      </span>
+      {justAdded ? <span className="ornament-burst" aria-hidden="true" /> : null}
+      {highlighted ? <span className="ornament-ring" aria-hidden="true" /> : null}
+    </button>
+  );
+});
+
+export const ChristmasTree = memo(function ChristmasTree({
   ornaments,
   stats,
   gifts,
@@ -132,51 +196,39 @@ export function ChristmasTree({
 }: ChristmasTreeProps) {
   const activeGifts = gifts.filter((g) => g.is_active !== false).slice(0, 4);
 
+  // 挂饰排布：保证每枚挂饰都能看到、尽量互不遮挡（挂饰多时整体缩小一点）
+  const layout = useMemo(
+    () =>
+      layoutOrnaments(
+        ornaments.map((ornament) => ({
+          slot: ornament.slot,
+          large: ornament.type === 'photo' || ornament.type === 'drawing',
+        })),
+      ),
+    [ornaments],
+  );
+
   return (
     <div className={`tree-stage${entering ? ' is-entering' : ''}`}>
       <div className="tree-sway">
         <HandTreeArt extraLights={stats.lights} entering={entering} />
-        <div className="ornament-layer">
+        <div
+          className="ornament-layer"
+          style={{ ['--orn-scale' as string]: layout.scale } as CSSProperties}
+        >
           {ornaments.map((ornament) => {
-            const pos = getSlotPosition(ornament.slot);
-            const large = ornament.type === 'photo' || ornament.type === 'drawing';
-            const classes = [
-              'ornament-btn',
-              large ? 'is-large' : '',
-              ornament.id === justAddedId ? 'just-added' : '',
-              ornament.id === highlightId ? 'highlighted' : '',
-            ]
-              .filter(Boolean)
-              .join(' ');
+            const spot = layout.positions.get(ornament.slot) ?? getSlotPosition(ornament.slot);
             return (
-              <button
+              <OrnamentNode
                 key={ornament.id}
-                type="button"
-                className={classes}
-                style={
-                  {
-                    left: `${pos.x}%`,
-                    top: `${pos.y}%`,
-                    ['--phase' as string]: `${pos.phase * 3.2}s`,
-                  } as CSSProperties
-                }
-                onClick={() => onOrnamentClick(ornament)}
-                aria-label={
-                  ornament.type === 'secret'
-                    ? '一枚悄悄挂上的秘密挂饰'
-                    : `${ornament.nickname ?? '朋友'} 的挂饰：${ornament.blessing ?? ''}`
-                }
-              >
-                <span className="ornament-swing">
-                  <OrnamentArt
-                    type={ornament.type}
-                    photoUrl={ornament.photo_url}
-                    drawingUrl={ornament.drawing_url}
-                  />
-                </span>
-                {ornament.id === justAddedId ? <span className="ornament-burst" aria-hidden="true" /> : null}
-                {ornament.id === highlightId ? <span className="ornament-ring" aria-hidden="true" /> : null}
-              </button>
+                ornament={ornament}
+                x={spot.x}
+                y={spot.y}
+                phase={getSlotPosition(ornament.slot).phase}
+                justAdded={ornament.id === justAddedId}
+                highlighted={ornament.id === highlightId}
+                onSelect={onOrnamentClick}
+              />
             );
           })}
         </div>
@@ -243,4 +295,4 @@ export function ChristmasTree({
       </div>
     </div>
   );
-}
+});

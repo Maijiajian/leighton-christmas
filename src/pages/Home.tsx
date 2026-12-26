@@ -278,6 +278,20 @@ export function Home() {
     setShowIntro(true);
   }, []);
 
+  // 传给树的回调保持稳定引用，弹窗 / toast 之类的状态变化不会触发整棵树重绘
+  const handleOrnamentClick = useCallback((ornament: Ornament) => {
+    setModal({ type: 'ornament', ornament });
+  }, []);
+  const handleGiftClick = useCallback((giftId: string) => {
+    setModal({ type: 'gifts', giftId });
+  }, []);
+  const handleOpenGifts = useCallback(() => {
+    setModal({ type: 'gifts' });
+  }, []);
+  const handleMailboxClick = useCallback(() => {
+    setModal({ type: 'mail', visibility: 'private' });
+  }, []);
+
   const openAdd = (initialType: AddType | null = null) => {
     setModal({ type: 'add', initialType });
   };
@@ -410,10 +424,10 @@ export function Home() {
           justAddedId={justAddedId}
           highlightId={highlightId}
           entering={entering}
-          onOrnamentClick={(ornament) => setModal({ type: 'ornament', ornament })}
-          onGiftClick={(giftId) => setModal({ type: 'gifts', giftId })}
-          onOpenGifts={() => setModal({ type: 'gifts' })}
-          onMailboxClick={() => setModal({ type: 'mail', visibility: 'private' })}
+          onOrnamentClick={handleOrnamentClick}
+          onGiftClick={handleGiftClick}
+          onOpenGifts={handleOpenGifts}
+          onMailboxClick={handleMailboxClick}
         />
       </main>
 

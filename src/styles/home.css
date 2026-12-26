@@ -816,12 +816,13 @@
   inset: 0;
   z-index: 3;
   pointer-events: none;
+  --orn-scale: 1;
 }
 
 .ornament-btn {
   position: absolute;
   z-index: 2;
-  width: 8.6%;
+  width: calc(8.6% * var(--orn-scale));
   padding: 0;
   border: 0;
   background: none;
@@ -831,7 +832,7 @@
 }
 
 .ornament-btn.is-large {
-  width: 12.4%;
+  width: calc(12.4% * var(--orn-scale));
 }
 
 .ornament-swing {
@@ -839,7 +840,6 @@
   transform-origin: 50% 0;
   animation: ornamentSwing 5s ease-in-out infinite;
   animation-delay: var(--phase, 0s);
-  will-change: transform;
 }
 
 @keyframes ornamentSwing {
@@ -867,6 +867,143 @@
 .ornament-btn:focus-visible .orn-art {
   transform: scale(1.1) translateY(-1px);
   filter: drop-shadow(0 7px 10px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 8px rgba(255, 218, 130, 0.45));
+}
+
+/* ---------- 照片 / 手绘挂饰（普通 <img> + CSS 相框，比内嵌 SVG <image> 省资源） ---------- */
+
+.orn-figure {
+  position: relative;
+  display: block;
+  width: 100%;
+  transition: transform 0.25s var(--ease-soft);
+}
+
+/* 吊绳 */
+.orn-figure::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 1%;
+  width: 1.6%;
+  height: 21%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #d9b77a;
+}
+
+.orn-figure-photo {
+  aspect-ratio: 100 / 128;
+}
+
+.orn-figure-clip {
+  position: absolute;
+  left: 29%;
+  top: 11.7%;
+  width: 42%;
+  height: 14.8%;
+  border-radius: 22% / 26%;
+  background: linear-gradient(180deg, #b9854f, #8d5c2f);
+  box-shadow: inset 0 0 0 1px rgba(95, 58, 32, 0.6);
+  z-index: 2;
+}
+
+.orn-figure-clip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  height: 48%;
+  transform: translate(-50%, -50%);
+  border-radius: 42% / 50%;
+  border: 1px solid rgba(216, 222, 231, 0.85);
+}
+
+.orn-figure-card {
+  position: absolute;
+  left: 12%;
+  top: 23.4%;
+  width: 76%;
+  height: 73.4%;
+  border-radius: 4% / 3%;
+  background: #fbf7ec;
+  box-shadow:
+    0 0 0 1px rgba(217, 207, 183, 0.9),
+    0 3px 6px rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+}
+
+.orn-figure-photo-img,
+.orn-figure-photo-fallback {
+  position: absolute;
+  left: 7.9%;
+  top: 6.4%;
+  width: 84.2%;
+  height: 66%;
+  object-fit: cover;
+  background: #16324a;
+  display: block;
+}
+
+.orn-figure-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 82%;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 4px;
+  line-height: 1;
+  color: #9c8a6a;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.orn-figure-drawing {
+  aspect-ratio: 88 / 104;
+}
+
+.orn-figure-bow {
+  position: absolute;
+  left: 50%;
+  top: 19%;
+  width: 24%;
+  height: 7%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #c22f3e;
+  z-index: 2;
+}
+
+.orn-figure-ring {
+  position: absolute;
+  left: 13.6%;
+  top: 29.8%;
+  width: 72.7%;
+  height: 61.5%;
+  padding: 6.4%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffe9a8, #e6b153 52%, #b97924);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
+}
+
+.orn-figure-drawing-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #fffaf0;
+}
+
+.ornament-btn:hover .orn-figure,
+.ornament-btn:focus-visible .orn-figure {
+  transform: scale(1.1) translateY(-1px);
+}
+
+.ornament-btn.highlighted .orn-figure {
+  filter: drop-shadow(0 0 10px rgba(255, 224, 150, 0.95));
 }
 
 .ornament-btn.just-added .ornament-swing {

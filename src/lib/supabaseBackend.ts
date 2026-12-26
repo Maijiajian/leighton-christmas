@@ -288,7 +288,7 @@ export function createSupabaseBackend(): SiteBackend {
       const contentType = ext === 'png' ? 'image/png' : 'image/jpeg';
       const { error } = await client.storage
         .from('public-media')
-        .upload(path, blob, { contentType, upsert: false });
+        .upload(path, blob, { contentType, upsert: false, cacheControl: '31536000' });
       if (error) raise(error, '图片上传失败');
       const { data } = client.storage.from('public-media').getPublicUrl(path);
       return { url: data.publicUrl, path };

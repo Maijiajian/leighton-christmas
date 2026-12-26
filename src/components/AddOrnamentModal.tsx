@@ -514,7 +514,12 @@ export function AddOrnamentModal({
 
           {step === 4 ? (
             <div className="slot-step">
-              <SlotPicker occupied={occupied} selected={selectedSlot} onSelect={setSelectedSlot} />
+              <SlotPicker
+                ornaments={ornaments}
+                newLarge={type === 'photo' || type === 'drawing'}
+                selected={selectedSlot}
+                onSelect={setSelectedSlot}
+              />
               <p className="slot-summary">
                 将以「{nickname.trim() || '朋友'}」的名字，把这枚{typeLabel}挂上枝头
                 {visibility === 'private' ? '（内容仅植树人可见）' : ''} · 空位会不断延伸，再多挂饰也放得下。

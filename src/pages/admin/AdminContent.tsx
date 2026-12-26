@@ -26,19 +26,13 @@ function MoveOrnamentPanel({
   onDone: () => void;
 }) {
   const backend = getBackend();
-  const [selected, setSelected] = useState<number | null>(target.slot);
+  const [selected, setSelected] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const occupied = new Set(
-    ornaments.filter((o) => !o.hidden && o.id !== target.id).map((o) => o.slot),
-  );
+  const otherOrnaments = ornaments.filter((o) => !o.hidden && o.id !== target.id);
 
   const confirm = async () => {
     if (selected === null) return;
-    if (selected === target.slot) {
-      onClose();
-      return;
-    }
     setBusy(true);
     setError('');
     try {
@@ -54,7 +48,12 @@ function MoveOrnamentPanel({
 
   return (
     <div className="move-ornament-panel">
-      <SlotPicker occupied={occupied} selected={selected} onSelect={setSelected} />
+      <SlotPicker
+        ornaments={otherOrnaments}
+        newLarge={target.type === 'photo' || target.type === 'drawing'}
+        selected={selected}
+        onSelect={setSelected}
+      />
       <p className="slot-summary">
         {target.nickname ?? '访客'} 的挂饰当前在第 {target.slot + 1} 个枝头，点击其他金色光点可以移动位置。
       </p>
@@ -69,7 +68,7 @@ function MoveOrnamentPanel({
           onClick={() => void confirm()}
           disabled={busy || selected === null}
         >
-          {busy ? '正在移动…' : selected === target.slot ? '保持在原位' : '移动到这里'}
+          {busy ? '正在移动…' : '移动到这里'}
         </button>
       </div>
     </div>

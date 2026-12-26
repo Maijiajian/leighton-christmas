@@ -1,9 +1,11 @@
-import { HAND_SLOT_GEOMETRY, getHandSlotGeometry } from './handTree';
+import { HAND_SLOT_GEOMETRY, HAND_TREE_TIERS, getHandSlotGeometry } from './handTree';
 
 /**
  * 挂饰位置：与用户提供的手绘圣诞树笔触对齐。
  * 坐标以舞台（640 × 800）的百分比返回，挂饰本体从该点自然垂下。
- * 位置列表可以不断延伸：超过精选空位后会持续生成新的悬挂点。
+ * 前 27 个位置是手工排布的精选位；再往后用低差异序列继续生成悬挂点，序号可以不断增大。
+ * 真正显示时由 layoutOrnaments 统一排布：优先落在自己的悬挂点，被占了就找最近的空位，
+ * 必要时整体缩小一点，保证每枚挂饰都看得见、尽量互不遮挡。
  */
 export interface SlotPosition {
   /** 相对于舞台宽度的百分比 */
@@ -48,63 +50,318 @@ export function getSlotPosition(index: number): SlotPosition {
   return toSlotPosition(getHandSlotGeometry(index));
 }
 
+/* ==========================================================================
+   挂饰排布：让每一枚挂饰都看得见、尽量互不遮挡
+   ========================================================================== */
+
+export interface StageBox {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
+
+/** 挂饰落点在舞台上的百分比坐标 */
+export interface OrnamentSpot {
+  x: number;
+  y: number;
+}
+
+export interface OrnamentLayoutItem {
+  slot: number;
+  /** photo / drawing 是大号挂饰（拍立得与手绘） */
+  large: boolean;
+}
+
+export interface OrnamentLayoutResult {
+  /** 挂饰整体缩放：挂饰越多越小，用来换取更少的遮挡 */
+  scale: number;
+  /** 序号 → 舞台百分比坐标 */
+  positions: Map<number, OrnamentSpot>;
+}
+
+/** 挂饰占位尺寸（未缩放），与 CSS 里的 8.6% / 12.4% 宽度保持一致 */
+const SMALL_BOX = { w: TREE_W * 0.086, h: TREE_W * 0.086 * 1.25 };
+const LARGE_BOX = { w: TREE_W * 0.124, h: TREE_W * 0.124 * 1.28 };
+/** 挂饰顶部是一截细吊绳，算遮挡时忽略上面这一段 */
+const STRING_INSET = 0.26;
+/** 挂饰最低只垂到这里，下面留给雪地上的礼物盒与信箱 */
+const MAX_BOTTOM = TREE_H * 0.88;
+/** 两个占位之间至少留出的空隙 */
+const BOX_GAP = 2;
+
 /**
- * 收集当前可展示的空位序号：从 0 开始跳过已占用的位置，并保证展示出来的光点之间
- * 保持足够间距（避免光点互相遮挡、点不到）。
- * 因为位置生成器没有上限，所以只要 limit 大于 0，就总能找到新的空位。
+ * 尝试顺序：先要求完全不遮挡（容许逐渐缩小），实在放不下时再放宽到轻微重叠。
+ * 这样稀疏时保持原尺寸、完全不挡；挂饰很多时自动缩小，仍然尽量不互相遮挡。
  */
-export function getAvailableSlotIndexes(
-  occupied: Set<number>,
-  limit = 38,
-  priorityIndex: number | null = null,
-  minDistance = 48,
-): number[] {
-  const result: number[] = [];
-  if (limit <= 0) return result;
-  const chosen: { x: number; y: number }[] = [];
-  const stagePoint = (index: number) => {
-    const pos = getSlotPosition(index);
-    return { x: (pos.x / 100) * TREE_W, y: (pos.y / 100) * TREE_H };
-  };
-  const tooClose = (pt: { x: number; y: number }): boolean => {
-    for (const c of chosen) {
-      const dx = pt.x - c.x;
-      const dy = pt.y - c.y;
-      if (dx * dx + dy * dy < minDistance * minDistance) return true;
-    }
-    return false;
-  };
+const ATTEMPTS: { scale: number; tolerance: number }[] = [
+  ...[1, 0.94, 0.88, 0.82, 0.76, 0.72, 0.68, 0.64, 0.6, 0.56].map((scale) => ({
+    scale,
+    tolerance: 0,
+  })),
+  ...[1, 0.94, 0.88, 0.82, 0.76, 0.72, 0.68].map((scale) => ({ scale, tolerance: 0.12 })),
+  ...[1, 0.92, 0.84, 0.76].map((scale) => ({ scale, tolerance: 0.24 })),
+  { scale: 0.7, tolerance: 1 },
+];
 
-  if (
-    priorityIndex !== null &&
-    Number.isInteger(priorityIndex) &&
-    priorityIndex >= 0 &&
-    priorityIndex <= MAX_SLOT_INDEX &&
-    !occupied.has(priorityIndex)
-  ) {
-    chosen.push(stagePoint(priorityIndex));
-    result.push(priorityIndex);
+/** 礼物盒在树底雪地上的位置（百分比坐标；y 为盒子底部锚点），放在树干两侧，不挡挂饰 */
+export const GIFT_POSITIONS: { x: number; y: number; rotate: number; scale: number }[] = [
+  { x: 19.5, y: 94, rotate: -6, scale: 0.82 },
+  { x: 30.5, y: 97.5, rotate: 4, scale: 0.78 },
+  { x: 69.5, y: 97.5, rotate: -4, scale: 0.78 },
+  { x: 80.5, y: 94, rotate: 6, scale: 0.82 },
+];
+
+/** 红色信箱在树底的位置（百分比坐标；y 为信箱柱子的底部锚点） */
+export const MAILBOX_POSITION = { x: 8.5, y: 91 };
+
+/** 礼物盒 / 信箱的占位尺寸（未缩放），对应 CSS 的 12.6% / 10.6% 宽度 */
+const GIFT_BOX_SIZE = TREE_W * 0.126;
+const MAILBOX_SIZE = { w: TREE_W * 0.106, h: TREE_W * 0.106 * 1.5 };
+
+/** 礼物盒与信箱在舞台上的占位，挂饰排布时会主动让开 */
+export function getStageObstacles(): StageBox[] {
+  const boxes: StageBox[] = [];
+  for (const gift of GIFT_POSITIONS) {
+    const size = GIFT_BOX_SIZE * gift.scale;
+    const cx = (gift.x / 100) * TREE_W;
+    const bottom = (gift.y / 100) * TREE_H;
+    boxes.push({ x0: cx - size / 2, x1: cx + size / 2, y0: bottom - size, y1: bottom });
   }
+  const mw = MAILBOX_SIZE.w;
+  const mh = MAILBOX_SIZE.h;
+  const mx = (MAILBOX_POSITION.x / 100) * TREE_W;
+  const my = (MAILBOX_POSITION.y / 100) * TREE_H;
+  boxes.push({ x0: mx - mw / 2, x1: mx + mw / 2, y0: my - mh, y1: my });
+  return boxes;
+}
 
-  const maxScan = Math.min(MAX_SLOT_INDEX, Math.max(800, occupied.size * 6 + 400));
-  for (let index = 0; index <= maxScan && result.length < limit; index += 1) {
-    if (occupied.has(index)) continue;
-    if (priorityIndex !== null && index === priorityIndex) continue;
-    const pt = stagePoint(index);
-    if (tooClose(pt)) continue;
-    chosen.push(pt);
-    result.push(index);
+/** 可落点的候选位置（舞台像素坐标，是挂饰顶部中点） */
+const CANDIDATES: { x: number; y: number }[] = (() => {
+  const list: { x: number; y: number }[] = [];
+  const seen = new Set<string>();
+  const push = (x: number, y: number) => {
+    const key = `${Math.round(x * 2)}:${Math.round(y * 2)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    list.push({ x, y });
+  };
+  // 1) 精选位：前 27 号挂饰会精确落在原设计的悬挂点
+  HAND_SLOT_GEOMETRY.forEach((g) => push(g.x, g.y));
+  // 2) 旧数据里 27 号以后的悬挂点：已挂上的挂饰尽量保持原位
+  for (let i = SLOT_COUNT; i < SLOT_COUNT + 260; i += 1) {
+    const g = getHandSlotGeometry(i);
+    push(g.x, g.y);
+  }
+  // 3) 密集网格：挂饰变多时按就近原则找空位
+  const step = 12;
+  for (const tier of HAND_TREE_TIERS) {
+    const left = tier.left + 22;
+    const right = tier.right - 22;
+    const yLimit = Math.min(tier.bottom + 120, MAX_BOTTOM - SMALL_BOX.h);
+    for (let y = tier.top + 12; y <= yLimit; y += step) {
+      for (let x = left; x <= right + 0.01; x += step) push(x, y);
+    }
+  }
+  return list;
+})();
+
+const candidateOrderCache = new Map<string, number[]>();
+
+/** 候选点按「离自己的悬挂点有多近」排好序（同一悬挂点只算一次） */
+function candidateOrder(nx: number, ny: number): number[] {
+  const key = `${Math.round(nx * 2)}:${Math.round(ny * 2)}`;
+  const cached = candidateOrderCache.get(key);
+  if (cached) return cached;
+  const scored = CANDIDATES.map((candidate, index) => ({
+    index,
+    score: Math.abs(candidate.x - nx) + Math.abs(candidate.y - ny) * 1.3,
+  }));
+  scored.sort((a, b) => a.score - b.score);
+  const order = scored.map((item) => item.index);
+  if (candidateOrderCache.size > 600) candidateOrderCache.clear();
+  candidateOrderCache.set(key, order);
+  return order;
+}
+
+interface PlacedSpot {
+  /** 挂饰顶部中点的舞台像素坐标 */
+  x: number;
+  y: number;
+  box: StageBox;
+}
+
+function boxesOverlap(a: StageBox, b: StageBox): boolean {
+  return !(
+    a.x1 + BOX_GAP <= b.x0 ||
+    b.x1 + BOX_GAP <= a.x0 ||
+    a.y1 + BOX_GAP <= b.y0 ||
+    b.y1 + BOX_GAP <= a.y0
+  );
+}
+
+function overlapRatio(a: StageBox, b: StageBox, area: number): number {
+  const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+  const h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  if (w <= 0 || h <= 0) return 0;
+  return (w * h) / area;
+}
+
+/** 以 nominal 为起点，在候选点里找离它最近、又不压到别人的空位 */
+function findSpot(
+  nominal: { x: number; y: number },
+  boxSize: { w: number; h: number },
+  scale: number,
+  tolerance: number,
+  placed: PlacedSpot[],
+  obstacles: StageBox[],
+): PlacedSpot | null {
+  const w = boxSize.w * scale;
+  const h = boxSize.h * scale;
+  const area = Math.max(1, w * h * (1 - STRING_INSET));
+  const order = candidateOrder(nominal.x, nominal.y);
+  let fallback: PlacedSpot | null = null;
+  for (let k = 0; k < order.length; k += 1) {
+    const candidate = CANDIDATES[order[k]];
+    const box: StageBox = {
+      x0: candidate.x - w / 2,
+      x1: candidate.x + w / 2,
+      y0: candidate.y + h * STRING_INSET,
+      y1: candidate.y + h,
+    };
+    if (box.x0 < 2 || box.x1 > TREE_W - 2 || box.y1 > MAX_BOTTOM || box.y0 < 110) continue;
+    let blocked = false;
+    for (let i = 0; i < obstacles.length; i += 1) {
+      if (boxesOverlap(box, obstacles[i])) {
+        blocked = true;
+        break;
+      }
+    }
+    if (blocked) continue;
+    let worst = 0;
+    for (let i = 0; i < placed.length; i += 1) {
+      const other = placed[i].box;
+      if (!boxesOverlap(box, other)) continue;
+      if (tolerance <= 0) {
+        worst = 1;
+        break;
+      }
+      worst = Math.max(worst, overlapRatio(box, other, area));
+      if (worst > tolerance) break;
+    }
+    if (worst > tolerance) continue;
+    if (worst === 0) return { x: candidate.x, y: candidate.y, box };
+    if (!fallback) fallback = { x: candidate.x, y: candidate.y, box };
+  }
+  return fallback;
+}
+
+function uniqueBySlot(items: OrnamentLayoutItem[]): OrnamentLayoutItem[] {
+  const seen = new Set<number>();
+  const list: OrnamentLayoutItem[] = [];
+  for (const item of items) {
+    if (seen.has(item.slot)) continue;
+    seen.add(item.slot);
+    list.push(item);
+  }
+  return list;
+}
+
+function ornamentsPlacement(
+  items: OrnamentLayoutItem[],
+  scale: number,
+  tolerance: number,
+): Map<number, PlacedSpot> | null {
+  const obstacles = getStageObstacles();
+  const placed: PlacedSpot[] = [];
+  const result = new Map<number, PlacedSpot>();
+  const sorted = [...items].sort((a, b) => a.slot - b.slot);
+  for (const item of sorted) {
+    const pos = getSlotPosition(item.slot);
+    const nominal = { x: (pos.x / 100) * TREE_W, y: (pos.y / 100) * TREE_H };
+    const spot = findSpot(
+      nominal,
+      item.large ? LARGE_BOX : SMALL_BOX,
+      scale,
+      tolerance,
+      placed,
+      obstacles,
+    );
+    if (!spot) return null;
+    placed.push(spot);
+    result.set(item.slot, spot);
   }
   return result;
 }
 
-/** 礼物盒在树底雪地上的位置（百分比坐标，对应舞台；y 为盒子底部锚点） */
-export const GIFT_POSITIONS: { x: number; y: number; rotate: number; scale: number }[] = [
-  { x: 24, y: 90, rotate: -4, scale: 1 },
-  { x: 36, y: 93.5, rotate: 3, scale: 0.86 },
-  { x: 64, y: 93.5, rotate: -2, scale: 0.92 },
-  { x: 76, y: 90, rotate: 5, scale: 1.05 },
-];
+function toLayoutResult(placement: Map<number, PlacedSpot>, scale: number): OrnamentLayoutResult {
+  const positions = new Map<number, OrnamentSpot>();
+  placement.forEach((spot, slot) => {
+    positions.set(slot, { x: (spot.x / TREE_W) * 100, y: (spot.y / TREE_H) * 100 });
+  });
+  return { scale, positions };
+}
 
-/** 红色信箱在树底的位置（百分比坐标；y 为信箱柱子的底部锚点） */
-export const MAILBOX_POSITION = { x: 9.5, y: 92 };
+/**
+ * 排布所有挂饰：每枚挂饰优先放在自己的悬挂点，被占了就找最近的空位；
+ * 实在放不下时整体缩小一点再试，目标是每一枚挂饰都完整可见、互不遮挡。
+ */
+export function layoutOrnaments(items: OrnamentLayoutItem[]): OrnamentLayoutResult {
+  const unique = uniqueBySlot(items);
+  for (const attempt of ATTEMPTS) {
+    const placement = ornamentsPlacement(unique, attempt.scale, attempt.tolerance);
+    if (placement) return toLayoutResult(placement, attempt.scale);
+  }
+  // 理论上不会走到这里（最后一个尝试容许任何重叠）；万一发生就按各自的悬挂点摆放
+  const positions = new Map<number, OrnamentSpot>();
+  for (const item of unique) {
+    const pos = getSlotPosition(item.slot);
+    positions.set(item.slot, { x: pos.x, y: pos.y });
+  }
+  return { scale: 0.6, positions };
+}
+
+export interface OrnamentFreeSpot {
+  slot: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * 新增挂饰时展示的候选空位：沿用真实排布逻辑，按顺序模拟「再挂一枚」，
+ * 返回的序号都能落在对应的位置上，选了哪个都不会和已挂的挂饰挤在一起。
+ */
+export function getFreeSpotPreviews(
+  items: OrnamentLayoutItem[],
+  newLarge: boolean,
+  limit = 14,
+): OrnamentFreeSpot[] {
+  const unique = uniqueBySlot(items);
+  if (limit <= 0) return [];
+  const maxSlot = unique.reduce((max, item) => Math.max(max, item.slot), -1);
+  const obstacles = getStageObstacles();
+  for (const attempt of ATTEMPTS) {
+    const base = ornamentsPlacement(unique, attempt.scale, attempt.tolerance);
+    if (!base) continue;
+    const placed: PlacedSpot[] = Array.from(base.values());
+    const spots: OrnamentFreeSpot[] = [];
+    for (let k = 1; k <= limit; k += 1) {
+      const slot = maxSlot + k;
+      const pos = getSlotPosition(slot);
+      const nominal = { x: (pos.x / 100) * TREE_W, y: (pos.y / 100) * TREE_H };
+      const spot = findSpot(
+        nominal,
+        newLarge ? LARGE_BOX : SMALL_BOX,
+        attempt.scale,
+        attempt.tolerance,
+        placed,
+        obstacles,
+      );
+      if (!spot) break;
+      placed.push(spot);
+      spots.push({ slot, x: (spot.x / TREE_W) * 100, y: (spot.y / TREE_H) * 100 });
+    }
+    if (spots.length > 0) return spots;
+  }
+  return [];
+}
